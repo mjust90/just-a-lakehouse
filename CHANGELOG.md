@@ -13,3 +13,5 @@ First version as a project of its own.
 - `make check` runs everything that needs no cluster.
 - `make up` starts a stopped cluster again and refuses one that belongs to another folder.
 - `make up` checks the free disk space inside Docker first.
+- `make lean` runs the workspace with the demo data in about 6 GB: no Superset, no image caches. The workspace only shows Superset when it is installed.
+- The cluster no longer keeps compressed copies of its images, about 2 GB less.

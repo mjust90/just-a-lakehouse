@@ -13,19 +13,10 @@ ports:
     nodeFilters: [loadbalancer]
   - port: 127.0.0.1:8443:30443
     nodeFilters: [loadbalancer]
-registries:
-  # Pull-through caches and the local image registry are created by
-  # scripts/cluster.sh and survive `make down`, so a re-deploy pulls nothing.
-  use:
-    - k3d-lakehouse-registry:5000
-    - k3d-lakehouse-cache-dockerio:5000
-    - k3d-lakehouse-cache-quay:5000
-  config: |
-    mirrors:
-      docker.io:
-        endpoint: ["http://k3d-lakehouse-cache-dockerio:5000"]
-      quay.io:
-        endpoint: ["http://k3d-lakehouse-cache-quay:5000"]
+volumes:
+  - volume: ${PWD}/cluster/containerd.toml:/var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/lakehouse.toml
+    nodeFilters: [server:*]
+# Registries: scripts/cluster.sh
 options:
   k3s:
     extraArgs:

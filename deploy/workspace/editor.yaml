@@ -40,7 +40,7 @@ spec:
             # Address of the components in editor/components.json (links, Superset features).
             - {name: COMPONENTS_URL, value: "http://{host}.localhost:8080"}
             # Trino has its own port, its web UI takes the technical user trino-ops (`make info`).
-            - {name: COMPONENT_URLS, value: '{"trino": "https://localhost:8443/ui/"}'}
+            - {name: COMPONENT_URLS, value: 'COMPONENT_URLS'}
             # Superset dashboards listed under "Analyse". Example:
             # [{"title": "Bahn und Wetter", "url": "http://superset.localhost:8080/superset/dashboard/bahn-und-wetter/"}]
             - {name: REPORTS, value: "[]"}

@@ -1,0 +1,6 @@
+# Pull-through caches (scripts/cluster.sh). They survive `make down`, so a new cluster downloads nothing. Not with LEAN=on.
+mirrors:
+  docker.io:
+    endpoint: ["http://k3d-lakehouse-cache-dockerio:5000"]
+  quay.io:
+    endpoint: ["http://k3d-lakehouse-cache-quay:5000"]

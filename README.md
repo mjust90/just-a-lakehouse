@@ -40,12 +40,13 @@ The workspace works like Superset and the command line: every query runs in Trin
 
 ## Quick start
 
-Requirements: Docker (**6–8 GiB RAM** for the Docker VM, ~15 GB free disk **inside Docker**, see below), `k3d`,
+Requirements: Docker (**6–8 GiB RAM** for the Docker VM, free disk **inside Docker**: ~15 GB, with `make lean` ~8 GB), `k3d`,
 `kubectl`, `helm`, `uv`, `python3`, `openssl`, `zip`. `make prerequisites` checks them. Ports 8080, 8443 and 5050–5052 have to be free.
 
 ```bash
 make core    # workspace, catalog, Trino, sign-in, permissions (about 4 GiB RAM are enough)
 make up      # the same with Superset and the demo data: rail and weather, downloads about 4 GB
+make lean    # for little disk space: demo data, but no Superset and no image caches
 make info    # addresses and logins
 ```
 
@@ -66,7 +67,10 @@ sign-in and queries fail and http://localhost:8080/status says `failed`.
 Use Chrome, Edge or Firefox: they treat `localhost` like an encrypted address, which the sign-in needs.
 
 On a Mac or Windows, Docker has a virtual disk with a limit of its own. If it fills up, Kubernetes evicts all pods (`Evicted`, `DiskPressure`):
-raise the limit, then `make down` and `make up`. `make prerequisites` checks the free space.
+raise the limit or use `make lean`, after `make clean`. `make prerequisites` checks the free space.
+
+`make lean` needs about 6 GB (measured, with all demo data) and up to 1 GB more while it loads. The reports of the workspace do not need Superset;
+`make bi` adds it later (about 4 GB). Without the caches a new cluster downloads all images again.
 
 ## Addresses
 
@@ -166,7 +170,7 @@ standard stack.
 
 ```text
 Makefile                      every command, start here
-cluster/, scripts/cluster.sh  k3d cluster, ports, registry caches
+cluster/, scripts/cluster.sh  k3d cluster, ports, registry, image caches
 sources.json                  configured sources -> Trino catalogs, access rules (scripts/sources.py)
 scripts/secrets.sh            credentials, local CA, Kubernetes Secrets
 deploy/base/                  Postgres, object store, Keycloak (realm), OpenFGA, ingress

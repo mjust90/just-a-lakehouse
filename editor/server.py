@@ -14,7 +14,7 @@ Environment:
   CLIENT_SECRET     confidential client secret
   TRINO_URL         http://trino:8080
   COMPONENTS_URL    optional https://{host}.<domain>: address of the components in components.json (components.py)
-  COMPONENT_URLS    optional JSON {"id": "https://…"}: components whose address does not follow COMPONENTS_URL
+  COMPONENT_URLS    optional JSON {"id": "https://…"}: components whose address does not follow COMPONENTS_URL, null for one that is not installed
   REPORTS           optional JSON [{"title": "…", "description": "…", "url": "https://…"}]: dashboards of
                     Superset that come with the deployment, listed next to the registered ones
   REPORTS_DB        optional path of the SQLite file for saved reports and registered dashboards; without it

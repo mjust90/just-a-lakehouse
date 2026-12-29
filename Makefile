@@ -12,9 +12,12 @@ SUPERSET_IMAGE := localhost:5050/lakehouse-superset:6.1.0-2
 SUPERSET_IMAGE_IN_CLUSTER := k3d-lakehouse-registry:5000/lakehouse-superset:6.1.0-2
 REGISTRY := localhost:5050
 REGISTRY_IN_CLUSTER := k3d-lakehouse-registry:5000
+TRINO_UI := "trino": "https://localhost:8443/ui/"
+export TRINO_UI
+export LEAN   # on: no image caches (scripts/cluster.sh), set by `make lean`
 export DEMO   # DEMO=on opens http://localhost:8080/demo without a login
 
-.PHONY: help prerequisites up cluster secrets sources platform core bi superset-image workspace check rail test duckdb-compare info token sync down clean
+.PHONY: help prerequisites up lean cluster secrets sources platform core bi superset-image workspace check rail test duckdb-compare info token sync down clean
 help: ## Show targets
 	@grep -E '^[a-z-]+:.*## ' Makefile | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 
@@ -28,6 +31,9 @@ prerequisites: ## Check local tools and Docker resources
 up: prerequisites cluster secrets platform workspace bi rail test info ## Everything: cluster, platform, workspace, Superset, demo data, tests
 
 core: prerequisites cluster secrets platform workspace test info ## Core with workspace and sign-in, without Superset and demo data
+
+lean: LEAN := on
+lean: prerequisites cluster secrets platform workspace rail test info ## For little disk space: workspace and demo data, without Superset and image caches
 
 cluster: ## k3d cluster + registry caches
 	./scripts/cluster.sh
@@ -81,7 +87,9 @@ workspace: secrets ## Workspace on http://localhost:8080 with its loaders and th
 	for name in api table; do \
 	  $(K) create configmap $$name-loader --from-file=scripts/$${name}_loader.py --from-file=scripts/helper.py --from-file=editor/connections.py \
 	    --dry-run=client -o yaml | $(K) apply -f - || exit 1; done
-	sed -e 's#EDITOR_IMAGE#$(REGISTRY_IN_CLUSTER)/lakehouse-editor:local#' deploy/workspace/editor.yaml | $(K) apply -f -
+	# Superset is optional: the workspace only names it when it is there (`make bi` adds it)
+	superset='"superset": null, '; ! $(K) get deployment superset >/dev/null 2>&1 || superset=; \
+	sed -e 's#EDITOR_IMAGE#$(REGISTRY_IN_CLUSTER)/lakehouse-editor:local#' -e "s#'COMPONENT_URLS'#'{$$superset$$TRINO_UI}'#" deploy/workspace/editor.yaml | $(K) apply -f -
 	sed -e 's#DOCS_IMAGE#$(REGISTRY_IN_CLUSTER)/lakehouse-docs:local#' deploy/workspace/docs.yaml | $(K) apply -f -
 	$(K) apply -f deploy/workspace/api-loader.yaml -f deploy/workspace/table-loader.yaml
 	$(K) rollout restart deployment/sql-editor deployment/docs deployment/api-loader deployment/table-loader
@@ -100,6 +108,8 @@ bi: superset-image ## Superset with Keycloak login and Trino (user impersonation
 	sed 's#SUPERSET_IMAGE#$(SUPERSET_IMAGE_IN_CLUSTER)#' superset/superset.yaml | $(K) apply -f -
 	$(K) rollout restart deployment/superset
 	$(K) rollout status deployment/superset --timeout=600s
+	$(K) set env deployment/sql-editor 'COMPONENT_URLS={$(TRINO_UI)}'
+	$(K) rollout status deployment/sql-editor --timeout=300s
 
 rail: ## Demo with open data: load rail and weather (4 GB) + dbt (rohdaten/auswertung)
 	./rail/run.sh
@@ -129,6 +139,7 @@ down: ## Delete the cluster (data is lost; registry caches and .secrets are kept
 	k3d cluster delete lakehouse
 
 clean: down ## Also delete registry caches and local secrets
-	-k3d registry delete k3d-lakehouse-registry k3d-lakehouse-cache-dockerio k3d-lakehouse-cache-quay
-	-docker volume rm k3d-lakehouse-registry k3d-lakehouse-cache-dockerio k3d-lakehouse-cache-quay
+	# one by one: with `make lean` there are no caches, and k3d deletes nothing if one of several names is missing
+	-for name in registry cache-dockerio cache-quay; do \
+	  k3d registry delete k3d-lakehouse-$$name; docker volume rm k3d-lakehouse-$$name; done 2>/dev/null
 	rm -rf .secrets .kube rail/dbt/target rail/dbt/logs

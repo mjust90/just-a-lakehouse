@@ -30,7 +30,7 @@ GROUPS = ("Daten speichern", "Abfragen und auswerten", "Zugriff regeln")   # by 
 
 
 def load(text, address="", exceptions=None):
-    """Checked entries with their `url`. address: e.g. https://{host}.example.org; exceptions: {id: whole address}"""
+    """Checked entries with their `url`. address: e.g. https://{host}.example.org; exceptions: {id: whole address, or null: not installed}"""
     entries = json.loads(text)
     if not isinstance(entries, list):
         raise ValueError("components.json: a list is expected")
@@ -55,7 +55,7 @@ def load(text, address="", exceptions=None):
         raise ValueError("components.json: ids must be unique")
     exceptions = exceptions or {}
     return [{**entry, "url": exceptions.get(entry["id"]) or (address.replace("{host}", entry["host"]) + entry.get("path", "") if address and "host" in entry else None)}
-            for entry in entries]
+            for entry in entries if exceptions.get(entry["id"], "") is not None]
 
 
 def shown(entry, open_):

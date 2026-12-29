@@ -1,0 +1,6 @@
+# Read by containerd in the node in addition to the settings of k3s (mounted by k3d.yaml).
+version = 3
+
+# Do not keep the compressed layers of an image after unpacking it, saves about 2 GB.
+[plugins.'io.containerd.cri.v1.images']
+  discard_unpacked_layers = true

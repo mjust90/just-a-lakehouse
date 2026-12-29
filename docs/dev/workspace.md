@@ -140,7 +140,7 @@ Example for another technology:
 {"id": "duckdb", "name": "DuckDB", "purpose": "SQL-Engine", "host": "duckdb"}
 ```
 
-`COMPONENT_URLS` gives a component an address that does not follow the pattern (locally Trino). An entry links and names a component. It does not install it, needs a route in `deploy/base/ingress.yaml`, and does
+`COMPONENT_URLS` gives a component an address that does not follow the pattern (locally Trino) and hides one that is not installed (`null`, Superset with `make core` and `make lean`). An entry links and names a component. It does not install it, needs a route in `deploy/base/ingress.yaml`, and does
 not change the engine: queries run in Trino until that is built (next section). The image build checks the file.
 
 ## Not yet: DuckDB as a second engine

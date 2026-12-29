@@ -8,7 +8,7 @@ Lakehouse sandbox (local only, credentials in .secrets/credentials.env)
 
   Workspace     http://localhost:8080               (login via Keycloak, start here)
   Guide         http://docs.localhost:8080          (German)
-  Superset      http://superset.localhost:8080      (login via Keycloak)
+  Superset      http://superset.localhost:8080      (login via Keycloak, not with make core and make lean)
   Lakekeeper UI http://lakekeeper.localhost:8080    (login via Keycloak)
   Keycloak      http://keycloak.localhost:8080/admin   admin / ${KEYCLOAK_ADMIN_PASSWORD}
   Object store  http://s3.localhost:8080            ${S3_ROOT_USER} / ${S3_ROOT_PASSWORD}
