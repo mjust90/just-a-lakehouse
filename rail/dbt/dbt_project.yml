@@ -8,6 +8,7 @@ macro-paths: [macros]
 seed-paths: [seeds]
 test-paths: [tests]
 clean-targets: [target, dbt_packages]
+flags: {send_anonymous_usage_stats: false}
 # Descriptions from the .yml files become comments, the workspace shows them in the catalog.
 seeds:
   rail_weather:

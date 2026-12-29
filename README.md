@@ -23,6 +23,12 @@ for every query, no matter which tool it comes from.
 
 The workspace works like Superset and the command line: every query runs in Trino as the person who is signed in.
 
+![Start page of the workspace with the demo data](docs/dev/images/home.png)
+
+![SQL editor of the workspace](docs/dev/images/sql.png)
+
+<sub>Daten: Deutsche Bahn und Deutscher Wetterdienst, CC BY 4.0, bearbeitet</sub>
+
 | Building block | Here |
 |---|---|
 | Query engine, SQL | Trino 484 (single node, HTTPS) |

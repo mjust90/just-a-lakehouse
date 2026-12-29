@@ -15,6 +15,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import localhost  # noqa: F401  *.localhost in every resolver
+
 BASE = "http://superset.localhost:8080"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 env = dict(

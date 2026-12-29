@@ -107,10 +107,17 @@ if has_demo && [[ "$(curl -s -o /dev/null -w '%{http_code}' http://superset.loca
   echo "Superset (Keycloak login, queries impersonated in Trino)"
   out=$(python3 scripts/superset_check.py user "SELECT count(*) AS n FROM auswertung.bahn_puenktlichkeit" "SELECT count(*) AS n FROM ladeprotokoll.betrieb.geladene_dateien" 2>&1)
   sed -n 2p <<<"$out" | grep -q '^OK'     && ok "user queries the report table in SQL Lab"          || bad "user queries the report table in SQL Lab" "$out"
-  sed -n 3p <<<"$out" | grep -q '^DENIED' && ok "user is denied ladeprotokoll in SQL Lab"  || bad "user is denied ladeprotokoll in SQL Lab" "$out"
+  sed -n 3p <<<"$out" | grep -q '^DENIED.*Access Denied' && ok "user is denied ladeprotokoll in SQL Lab"  || bad "user is denied ladeprotokoll in SQL Lab" "$out"
   out=$(python3 scripts/superset_check.py admin "SELECT count(*) AS n FROM ladeprotokoll.betrieb.geladene_dateien" 2>&1)
   sed -n 2p <<<"$out" | grep -q '^OK'     && ok "admin queries ladeprotokoll in SQL Lab"    || bad "admin queries ladeprotokoll in SQL Lab" "$out"
 fi
+
+echo "Workspace"
+page() {  # page <description> <url> <text in the answer, after redirects>
+  local out; out=$(curl -sL --max-time 20 "$2" 2>&1); grep -q "$3" <<<"$out" && ok "$1" || bad "$1" "$(head -c 300 <<<"$out")"; }
+page "sign-in leads to Keycloak"              http://localhost:8080/          kc-login
+page "legal page is open without a login"     http://localhost:8080/legal     Datenquellen
+page "guide answers"                          http://docs.localhost:8080/     "Just a Lakehouse"
 
 if has_demo; then
   echo "Role sync (Keycloak group -> Lakekeeper role)"

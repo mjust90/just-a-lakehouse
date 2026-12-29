@@ -9,6 +9,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+import localhost  # noqa: F401  *.localhost in every resolver
+
 KC = "http://keycloak.localhost:8080"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 env = dict(
