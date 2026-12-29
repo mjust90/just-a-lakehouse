@@ -11,3 +11,4 @@ First version as a project of its own.
   an owner account are configuration (`scripts/keycloak_config.py`).
 - Superset no longer loads its tracking pixel, dbt no longer sends usage statistics.
 - `make check` runs everything that needs no cluster.
+- `make up` starts a stopped cluster again and refuses one that belongs to another folder.
