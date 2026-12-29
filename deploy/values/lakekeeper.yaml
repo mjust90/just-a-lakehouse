@@ -72,6 +72,7 @@ OPABridge:
   # Trino technical user for the Trino web UI (sees all queries).
   adminUsers: [trino-ops]
   allowUnmanagedCatalogs: false
+  extraArgs: [--skip-version-check]   # else OPA reports its version to GitHub when it asks for updates
   customPolicies:
     lakehouse.rego: |
       package trino

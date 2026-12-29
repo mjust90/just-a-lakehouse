@@ -9,7 +9,7 @@ First version as a project of its own.
 - Keycloak keeps its data in PostgreSQL, also locally.
 - Legal notice and privacy notice come from the operator (`LEGAL_FILE`, `LEGAL_CONTACT`), sign-in through another OpenID provider and
   an owner account are configuration (`scripts/keycloak_config.py`).
-- Superset no longer loads its tracking pixel, dbt no longer sends usage statistics.
+- Superset no longer loads its tracking pixel, dbt no longer sends usage statistics, OPA no longer asks GitHub for new versions.
 - `make check` runs everything that needs no cluster.
 - `make up` starts a stopped cluster again and refuses one that belongs to another folder.
 - `make up` checks the free disk space inside Docker first.
