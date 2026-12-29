@@ -1,0 +1,54 @@
+# Generated structure; JSON is valid YAML.
+{
+  "slice_name": "Fernverkehr nach Wetterlage",
+  "description": "Daten: Deutsche Bahn und Deutscher Wetterdienst, CC BY 4.0, bearbeitet",
+  "certified_by": null,
+  "certification_details": null,
+  "viz_type": "echarts_timeseries_bar",
+  "params": {
+    "viz_type": "echarts_timeseries_bar",
+    "datasource": "1__table",
+    "x_axis": "wetterlage",
+    "xAxisForceCategorical": true,
+    "x_axis_sort_asc": true,
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "sqlExpression": "100.0 * SUM(puenktlich) / NULLIF(SUM(puenktlich) + SUM(verspaetet), 0)",
+        "label": "Pünktlich in %",
+        "hasCustomLabel": true,
+        "optionName": "metric_pünktlich_in_%"
+      }
+    ],
+    "groupby": [],
+    "adhoc_filters": [
+      {
+        "expressionType": "SIMPLE",
+        "subject": "zugart",
+        "operator": "==",
+        "comparator": "Fernverkehr",
+        "clause": "WHERE",
+        "filterOptionName": "filter_fern"
+      },
+      {
+        "expressionType": "SIMPLE",
+        "subject": "wetterlage",
+        "operator": "!=",
+        "comparator": "Unbekannt",
+        "clause": "WHERE",
+        "filterOptionName": "filter_wetter"
+      }
+    ],
+    "row_limit": 100,
+    "y_axis_format": ".0f",
+    "show_value": true,
+    "show_legend": false,
+    "xAxisLabelRotation": 45,
+    "xAxisLabelInterval": "0"
+  },
+  "query_context": null,
+  "cache_timeout": null,
+  "uuid": "c19faf41-a232-5680-9dc5-706b5c0e431b",
+  "version": "1.0.0",
+  "dataset_uuid": "3bca95fa-3663-5aa4-9a9b-851404ca11e6"
+}

@@ -1,0 +1,13 @@
+# Changes
+
+## Unreleased
+
+First version as a project of its own.
+
+- The workspace, its loaders and the guide run locally: `make up` or `make core`, then <http://localhost:8080>.
+- `make workspace DEMO=on` opens the demo without a login.
+- Keycloak keeps its data in PostgreSQL, also locally.
+- Legal notice and privacy notice come from the operator (`LEGAL_FILE`, `LEGAL_CONTACT`), sign-in through another OpenID provider and
+  an owner account are configuration (`scripts/keycloak_config.py`).
+- Superset no longer loads its tracking pixel.
+- `make check` runs everything that needs no cluster.

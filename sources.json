@@ -1,0 +1,63 @@
+[
+  {
+    "name": "bahn",
+    "title": "Bahn",
+    "kind": "files",
+    "description": "Zughalte an 100 Bahnhöfen mit geplanter und tatsächlicher Zeit, Verspätung und Ausfall, eine Datei je Monat.",
+    "publisher": "Deutsche Bahn, archiviert von piebro/deutsche-bahn-data",
+    "license": "CC BY 4.0, Auswahl",
+    "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data",
+    "groups": ["lakehouse-admins", "lakehouse-users", "lakehouse-demo"],
+    "loads": {"Monatsdateien (Parquet)": "rohdaten.bahn_halte"},
+    "period": "zeit",
+    "schedule": {"every": "day", "hour": 2},
+    "importSchema": null
+  },
+  {
+    "name": "wetter",
+    "title": "Wetter",
+    "kind": "database",
+    "description": "Stündliche Messwerte an 60 Wetterstationen: Temperatur, Luftfeuchte, Niederschlag, Windböen.",
+    "publisher": "Deutscher Wetterdienst",
+    "license": "CC BY 4.0, Auswahl",
+    "link": "https://opendata.dwd.de/climate_environment/CDC/",
+    "groups": ["lakehouse-admins", "lakehouse-users", "lakehouse-demo"],
+    "loads": {"dwd.messwerte": "rohdaten.wetter_messwerte"},
+    "connector": "postgresql",
+    "url": "jdbc:postgresql://postgres:5432/opendata",
+    "user": "weather_reader",
+    "passwordKey": "WEATHER_DB_PASSWORD",
+    "tables": ["dwd.stationen", "dwd.messwerte"],
+    "importSchema": null
+  },
+  {
+    "name": "ladeprotokoll",
+    "title": "Ladeprotokoll",
+    "kind": "database",
+    "internal": true,
+    "description": "Welche Dateien der Quellen Bahn und Wetter geladen wurden, mit Adresse, Prüfsumme und Zeilenzahl.",
+    "publisher": null,
+    "license": null,
+    "link": null,
+    "groups": ["lakehouse-admins"],
+    "loads": {},
+    "connector": "postgresql",
+    "url": "jdbc:postgresql://postgres:5432/opendata",
+    "user": "loads_reader",
+    "passwordKey": "LOADS_DB_PASSWORD",
+    "tables": ["betrieb.geladene_dateien"],
+    "importSchema": "import_ladeprotokoll"
+  },
+  {
+    "name": "dateien",
+    "title": "Hochgeladene Dateien",
+    "kind": "files",
+    "description": "Einzelne Dateien (CSV, TXT, JSON, Excel), die jemand im Browser hochgeladen hat, je Datei eine Tabelle.",
+    "publisher": null,
+    "license": null,
+    "link": null,
+    "groups": ["lakehouse-admins"],
+    "loads": {},
+    "importSchema": "import_dateien"
+  }
+]

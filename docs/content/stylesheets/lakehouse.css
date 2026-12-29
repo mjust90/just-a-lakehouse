@@ -1,0 +1,47 @@
+/* Docs (Material for MkDocs) in the design of the workspace: only its tokens, no fixed colours.
+   Light: white page, header white with a line, petrol for links and the active page. Dark: the ink palette of the tokens. */
+html.js-tokens { font-variant-ligatures: none; }
+.js-tokens [data-md-color-scheme="default"] {
+  --md-text-font: Geist; --md-code-font: "Geist Mono";
+  --md-primary-fg-color: var(--js-action); --md-primary-fg-color--light: var(--js-action); --md-primary-fg-color--dark: var(--js-action-hover);
+  --md-primary-bg-color: var(--js-heading); --md-primary-bg-color--light: var(--js-muted);
+  --md-accent-fg-color: var(--js-action-hover); --md-accent-fg-color--transparent: var(--js-tint);
+  --md-default-fg-color: var(--js-text); --md-default-fg-color--light: var(--js-muted); --md-default-fg-color--lighter: var(--js-border); --md-default-fg-color--lightest: var(--js-subtle);
+  --md-default-bg-color: var(--js-panel);
+  --md-typeset-color: var(--js-text); --md-typeset-a-color: var(--js-action);
+  --md-code-bg-color: var(--js-subtle); --md-code-fg-color: var(--js-heading);
+  --md-typeset-table-color: var(--js-border);
+  --md-footer-bg-color: var(--js-subtle); --md-footer-bg-color--dark: var(--js-subtle); --md-footer-fg-color: var(--js-heading); --md-footer-fg-color--light: var(--js-muted); --md-footer-fg-color--lighter: var(--js-muted);
+}
+.js-tokens [data-md-color-scheme="slate"] {
+  --md-text-font: Geist; --md-code-font: "Geist Mono";
+  --md-hue: 222;
+  --md-primary-fg-color: var(--js-cyan-light); --md-primary-fg-color--light: var(--js-cyan-light); --md-primary-fg-color--dark: var(--js-white);
+  --md-primary-bg-color: var(--js-white); --md-primary-bg-color--light: var(--js-dark-body);
+  --md-accent-fg-color: var(--js-white);
+  --md-default-bg-color: var(--js-ink); --md-default-fg-color: var(--js-dark-body); --md-default-fg-color--light: var(--js-ink-muted); --md-default-fg-color--lighter: var(--js-ink-border);
+  --md-typeset-color: var(--js-dark-body); --md-typeset-a-color: var(--js-cyan-light);
+  --md-code-bg-color: var(--js-ink-soft); --md-code-fg-color: var(--js-white);
+  --md-footer-bg-color: var(--js-ink-soft); --md-footer-bg-color--dark: var(--js-ink-soft);
+}
+.md-header { background: var(--md-default-bg-color); color: var(--md-primary-bg-color); box-shadow: 0 1px 0 var(--md-default-fg-color--lighter); }
+.md-header[data-md-state=shadow], .md-header--shadow { box-shadow: 0 1px 0 var(--md-default-fg-color--lighter); }
+.md-header__button.md-logo img { height: 1.3rem; }
+.md-header__topic:first-child { font-weight: 650; letter-spacing: -.02em; }
+.md-search__form { background: var(--md-default-fg-color--lightest); border-radius: var(--js-r-md); }
+[data-md-color-scheme="slate"] .md-search__form { background: var(--js-ink-soft); }
+.md-search__input, .md-search__input::placeholder, .md-search__icon { color: var(--md-default-fg-color--light); }
+.md-typeset h1, .md-typeset h2, .md-typeset h3 { color: var(--md-primary-bg-color); font-weight: 650; letter-spacing: -.02em; }
+.md-typeset h1 { font-weight: 700; }
+.md-typeset code { border-radius: var(--js-r-sm); }
+.md-typeset table:not([class]) { border: 1px solid var(--md-typeset-table-color); border-radius: var(--js-r-lg); box-shadow: none; }
+.md-typeset table:not([class]) th { background: var(--md-default-fg-color--lightest); color: var(--md-default-fg-color--light); }
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) th { background: var(--js-ink-soft); }
+.md-nav__item--section > .md-nav__link, .md-nav__title { color: var(--md-primary-bg-color); }
+.md-nav__link--active, .md-nav__link--active code { font-weight: 600; }
+.md-footer-meta { background: var(--md-footer-bg-color); }
+[data-md-color-scheme="slate"] .md-logo img { content: url(../assets/lakehouse-dark.svg); }   /* light roof on dark ground */
+/* The word mark in the header replaces the name in writing; on phones the theme shows the name there and no picture. */
+.md-header__button.md-logo img { content: url(../assets/lakehouse-logo.svg); width: auto; height: 1.5rem; }
+[data-md-color-scheme="slate"] .md-header__button.md-logo img { content: url(../assets/lakehouse-logo-dark.svg); }
+@media screen and (min-width: 76.25em) { .md-header__topic:first-child .md-ellipsis { visibility: hidden; } }

@@ -1,0 +1,8 @@
+version: 2
+seeds:
+  - name: bahn_bahnhoefe
+    description: "Die 100 Bahnhöfe mit den meisten Fernzügen und ihre nächste Wetterstation, eine Zeile je EVA-Nummer (erzeugt mit rail/load/stations.py). Daten: Deutsche Bahn und Deutscher Wetterdienst, CC BY 4.0"
+    columns:
+      - {name: eva_nummer, description: "Bahnhofsnummer (EVA), große Bahnhöfe haben mehrere", data_tests: [unique, not_null]}
+      - {name: bahnhofsnummer, description: "Nummer des ganzen Bahnhofs"}
+      - {name: entfernung_km, description: "Entfernung zur Wetterstation in Kilometern"}

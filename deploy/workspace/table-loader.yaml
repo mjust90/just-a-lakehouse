@@ -1,0 +1,54 @@
+# Copies tables of connected databases into the lakehouse on the schedule admins chose in the workspace (scripts/table_loader.py). It only
+# sends statements to Trino: no password of a database, no way to one.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: table-loader
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy: {type: Recreate}   # never two at once: both would load
+  selector:
+    matchLabels: {app: table-loader}
+  template:
+    metadata:
+      labels: {app: table-loader}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65534, fsGroup: 65534, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: loader
+          image: python:3.13-slim   # with time zones, unlike alpine
+          command: [python, -u, /scripts/table_loader.py]
+          env:
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - name: TABLE_LOADER_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: table-loader-credentials, key: CLIENT_SECRET}}
+          resources:
+            requests: {cpu: 10m, memory: 48Mi}
+            limits: {memory: 128Mi}   # the rows stay in Trino
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: scripts, mountPath: /scripts, readOnly: true}
+      volumes:
+        - name: scripts
+          configMap: {name: table-loader}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: table-loader
+spec:
+  podSelector: {matchLabels: {app: table-loader}}
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}, podSelector: {matchLabels: {k8s-app: kube-dns}}}]
+      ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+    - to: [{podSelector: {matchLabels: {app: keycloak}}}]
+      ports: [{port: 8080}]
+    - to: [{podSelector: {matchLabels: {app.kubernetes.io/name: lakekeeper}}}]
+      ports: [{port: 8181}]
+    - to: [{podSelector: {matchLabels: {app.kubernetes.io/name: trino}}}]
+      ports: [{port: 8080}]

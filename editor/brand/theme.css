@@ -1,0 +1,161 @@
+/* Design tokens and a few components, framework-free. .js-tokens: only the tokens. .js-brand: also typography and components.
+   Fonts: Geist and Geist Mono, SIL Open Font License 1.1, see OFL.txt next to this file. */
+@font-face { font-family: Geist; src: url(geist-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url(geist-mono-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+.js-brand, .js-tokens {
+  --js-font: Geist, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --js-mono: "Geist Mono", "SFMono-Regular", Consolas, monospace;
+  --js-white: #ffffff;
+  --js-surface: #f6f7f9;
+  --js-ink: #0b1324;
+  --js-slate: #667085;
+  --js-ink-text: #26314d;
+  --js-text-soft: #414c63;
+  --js-dark-body: #d3dae5;
+  --js-line: #e4e7ed;
+  --js-petrol: #0e7490;
+  --js-petrol-hover: #155e75;
+  --js-ice: #e9f9fc;
+  --js-cyan: #06b6d4;
+  --js-cyan-light: #67e8f9;
+  --js-ink-soft: #162039;
+  --js-ink-border: #26314d;
+  --js-ink-muted: #a3adc2;
+  /* Designed for large feature panels: low-amplitude, no multicolor glows. */
+  --js-gradient-ink: linear-gradient(125deg, #0b1324 0%, #162039 55%, #123448 100%);
+  --js-gradient-petrol: linear-gradient(125deg, #0e7490 0%, #155e75 85%, #134e63 100%);
+  --js-bg: var(--js-white);
+  --js-panel: var(--js-white);
+  --js-subtle: var(--js-surface);
+  --js-heading: var(--js-ink-text);
+  --js-text: var(--js-text-soft);
+  --js-label: var(--js-slate);
+  --js-muted: var(--js-slate);
+  --js-border: var(--js-line);
+  --js-card-border: transparent;
+  --js-card-padding: clamp(1rem,3vw,2rem);
+  --js-control-padding: .65rem 1rem;
+  --js-row-padding: .7rem .75rem;
+  --js-row-head: var(--js-subtle);
+  --js-title-1: clamp(2rem,4vw,3.5rem);
+  --js-title-2: clamp(1.4rem,2.4vw,2rem);
+  --js-action: var(--js-petrol);
+  --js-action-hover: var(--js-petrol-hover);
+  --js-on-action: var(--js-white);
+  --js-tint: var(--js-ice);
+  --js-success: #166534;
+  --js-warning: #92400e;
+  --js-danger: #b91c1c;
+  --js-r-sm: 4px;
+  --js-r-md: 6px;
+  --js-r-lg: 8px;
+  --js-space: 4px;
+  --js-shadow: 0 12px 32px -16px rgb(11 19 36 / .22);
+}
+.js-brand {
+  font-family: var(--js-font);
+  color: var(--js-text);
+  background: var(--js-bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.js-brand[data-theme="dark"], .js-tokens[data-theme="dark"], .js-brand .js-dark, .js-tokens .js-dark {
+  --js-bg: var(--js-ink);
+  --js-panel: var(--js-ink-soft);
+  --js-subtle: #101a2d;
+  --js-heading: var(--js-white);
+  --js-text: var(--js-dark-body);
+  --js-label: var(--js-ink-muted);
+  --js-row-head: var(--js-subtle);
+  --js-muted: var(--js-ink-muted);
+  --js-border: var(--js-ink-border);
+  --js-action: var(--js-cyan);
+  --js-action-hover: var(--js-cyan-light);
+  --js-on-action: var(--js-ink);
+  --js-tint: #18384b;
+  --js-success: #86efac;
+  --js-warning: #fcd34d;
+  --js-danger: #fca5a5;
+}
+.js-brand[data-theme="dark"], .js-brand .js-dark {
+  color: var(--js-text);
+  background: var(--js-bg);
+}
+.js-brand *, .js-brand *::before, .js-brand *::after { box-sizing: border-box; }
+.js-brand h1,.js-brand h2,.js-brand h3 { color: var(--js-heading); letter-spacing: -.025em; line-height: 1.15; text-wrap: balance; margin: 0 0 .65em; }
+.js-brand h1 { font-size: var(--js-title-1); font-weight: 700; }
+.js-brand h2 { font-size: var(--js-title-2); font-weight: 650; }
+.js-brand h3 { font-size: 1.1rem; font-weight: 600; }
+.js-brand p { margin: 0 0 1em; }
+.js-brand .js-muted { color: var(--js-muted); }
+.js-brand .js-label { color: var(--js-label); font-size: .75rem; font-weight: 550; }
+.js-brand .js-technical { font-family: var(--js-mono); color: var(--js-label); font-size: .8rem; }
+.js-brand .js-kicker { color: var(--js-action); font: 600 .75rem/1.4 var(--js-mono); letter-spacing: .1em; text-transform: uppercase; }
+.js-brand .js-link { color: var(--js-action); text-underline-offset: .2em; }
+.js-brand .js-link:hover { color: var(--js-action-hover); }
+.js-brand .js-card { background: var(--js-panel); border: 1px solid var(--js-card-border); border-radius: var(--js-r-lg); padding: var(--js-card-padding); }
+.js-brand .js-card--lift { box-shadow: var(--js-shadow); }
+.js-brand .js-card--outlined { border-color: var(--js-border); }
+.js-brand .js-section--subtle { background: var(--js-subtle); border-radius: var(--js-r-lg); padding: var(--js-card-padding); }
+.js-brand .js-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 1px solid transparent; border-radius: var(--js-r-md); font: 600 .875rem/1.4 var(--js-font); padding: var(--js-control-padding); text-decoration: none; cursor: pointer; transition: background .15s, border-color .15s; }
+.js-brand .js-button--primary { background: var(--js-action); color: var(--js-on-action); }
+.js-brand .js-button--primary:hover { background: var(--js-action-hover); }
+.js-brand .js-button--secondary { background: var(--js-panel); color: var(--js-text); border-color: var(--js-border); }
+.js-brand .js-button--secondary:hover { background: var(--js-subtle); border-color: var(--js-muted); }
+.js-brand .js-button--quiet { background: transparent; color: var(--js-text); }
+.js-brand .js-button--quiet:hover { background: var(--js-subtle); color: var(--js-heading); }
+.js-brand .js-button:disabled { opacity: .5; cursor: not-allowed; }
+.js-brand .js-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .55rem; background: var(--js-tint); color: var(--js-action); border-radius: var(--js-r-sm); font-size: .75rem; font-weight: 600; }
+.js-brand .js-chip--outline { background: var(--js-panel); border: 1px solid var(--js-border); color: var(--js-muted); }
+.js-brand .js-input { width: 100%; background: var(--js-panel); color: var(--js-text); padding: .65rem .8rem; border: 1px solid var(--js-muted); border-radius: var(--js-r-md); font: inherit; }
+.js-brand .js-input::placeholder { color: var(--js-muted); }
+.js-brand .js-nav-item { border-radius: var(--js-r-md); padding: .55rem .75rem; color: var(--js-muted); text-decoration: none; }
+.js-brand .js-nav-item:hover { background: var(--js-subtle); color: var(--js-heading); }
+.js-brand .js-nav-item[aria-current="page"] { color: var(--js-action); background: var(--js-tint); font-weight: 600; }
+.js-brand :focus-visible { outline: 3px solid var(--js-action); outline-offset: 3px; }
+.js-brand .js-code { background: var(--js-ink); color: #e4e7ed; padding: 1rem; font: .85rem/1.7 var(--js-mono); border-radius: var(--js-r-lg); overflow: auto; }
+.js-brand .js-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.js-brand .js-table th, .js-brand .js-table td { text-align: left; padding: var(--js-row-padding); border-bottom: 1px solid var(--js-border); }
+.js-brand .js-table th { color: var(--js-label); font-weight: 600; }
+.js-brand .js-table th { background: var(--js-row-head); }
+.js-brand .js-table tbody tr:last-child td { border-bottom-color: transparent; }
+.js-brand .js-table tbody tr:hover { background: var(--js-subtle); }
+.js-brand .js-table .js-number { text-align: right; font-variant-numeric: tabular-nums; }
+.js-brand .js-success { color: var(--js-success); }
+.js-brand .js-warning { color: var(--js-warning); }
+.js-brand .js-danger { color: var(--js-danger); }
+@media (prefers-reduced-motion: reduce) {
+  .js-brand *, .js-brand *::before, .js-brand *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+/* Use only for large launch cards, feature areas and occasional hero surfaces. */
+.js-brand .js-feature--ink {
+  background: var(--js-gradient-ink);
+  --js-heading: var(--js-white);
+  --js-text: var(--js-dark-body);
+  --js-muted: var(--js-dark-body);
+  --js-label: var(--js-dark-body);
+  --js-action: var(--js-cyan-light);
+  --js-action-hover: var(--js-white);
+  --js-on-action: var(--js-ink);
+  --js-panel: var(--js-ink-soft);
+  --js-subtle: var(--js-ink-border);
+  --js-border: var(--js-ink-border);
+  --js-tint: #18384b;
+  color: var(--js-text);
+}
+.js-brand .js-feature--petrol {
+  background: var(--js-gradient-petrol);
+  --js-heading: var(--js-white);
+  --js-text: var(--js-white);
+  --js-muted: var(--js-white);
+  --js-label: var(--js-white);
+  --js-action: var(--js-white);
+  --js-action-hover: var(--js-cyan-light);
+  --js-on-action: var(--js-ink);
+  --js-panel: var(--js-ink-soft);
+  --js-subtle: var(--js-ink-border);
+  --js-border: var(--js-ink-border);
+  --js-tint: #18384b;
+  color: var(--js-text);
+}

@@ -1,0 +1,79 @@
+# Superset (single pod, no Redis/Celery). Image placeholder SUPERSET_IMAGE is
+# replaced by `make bi` with the locally built image from the k3d registry.
+apiVersion: v1
+kind: Service
+metadata:
+  name: superset
+spec:
+  selector: {app: superset}
+  ports:
+    - {name: http, port: 8088}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: superset
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # never two pods at once (memory, DB migrations)
+  selector:
+    matchLabels: {app: superset}
+  template:
+    metadata:
+      labels: {app: superset}
+    spec:
+      initContainers:
+        - name: init
+          image: SUPERSET_IMAGE
+          command: [/bin/sh, -c]
+          args:
+            - |
+              set -e
+              superset db upgrade
+              superset init
+              python /app/config/trino_connection.py
+              # Technical admin that owns the imported dashboard. Nobody knows its password.
+              if ! superset fab list-users | grep -q superset-importer; then
+                superset fab create-admin --username superset-importer --firstname Asset \
+                  --lastname Importer --email importer@lakehouse.local \
+                  --password "$(head -c 24 /dev/urandom | base64)"
+              fi
+              # Superset must start without it, too.
+              python /app/config/import_dashboard.py || echo "Dashboard NOT imported, reason above"
+          env: &env
+            - {name: SUPERSET_CONFIG_PATH, value: /app/config/superset_config.py}
+          envFrom: &envFrom
+            - secretRef: {name: superset-credentials}
+          resources:
+            limits: {memory: 1Gi}
+          volumeMounts: &mounts
+            - {name: config, mountPath: /app/config, readOnly: true}
+            - {name: dashboard, mountPath: /app/dashboard, readOnly: true}
+            - {name: trino-ca, mountPath: /app/certs, readOnly: true}
+      containers:
+        - name: superset
+          image: SUPERSET_IMAGE
+          command: [gunicorn]
+          args: [--bind, "0.0.0.0:8088", --workers, "1", --worker-class, gthread, --threads, "4",
+                 --timeout, "120", --limit-request-line, "0", --limit-request-field_size, "0",
+                 "superset.app:create_app()"]
+          env: *env
+          envFrom: *envFrom
+          ports:
+            - containerPort: 8088
+          readinessProbe:
+            httpGet: {path: /health, port: 8088}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {memory: 1Gi}
+          volumeMounts: *mounts
+      volumes:
+        - name: config
+          configMap: {name: superset-config}
+        - name: dashboard
+          configMap: {name: superset-dashboard}
+        - name: trino-ca
+          secret:
+            secretName: trino-tls
+            items: [{key: ca.crt, path: ca.crt}]

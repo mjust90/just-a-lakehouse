@@ -1,0 +1,273 @@
+[
+  {
+    "id": "rail",
+    "title": "Pünktlichkeit der Bahn",
+    "description": "Halte an 100 Fernbahnhöfen, letzte zwölf Monate. Pünktlich heißt weniger als 6 Minuten Verspätung. Daten: Deutsche Bahn und Deutscher Wetterdienst, CC BY 4.0, bearbeitet.",
+    "source": [
+      "lakehouse",
+      "auswertung",
+      "bahn_puenktlichkeit"
+    ],
+    "filters": [
+      {
+        "column": "bahnhof",
+        "label": "Bahnhof",
+        "all": "Alle Bahnhöfe"
+      },
+      {
+        "column": "zugart",
+        "label": "Zugart",
+        "all": "Alle Zugarten"
+      },
+      {
+        "column": "wetterlage",
+        "label": "Wetter",
+        "all": "Jedes Wetter"
+      }
+    ],
+    "widgets": [
+      {
+        "type": "figures",
+        "columns": [
+          {
+            "column": "halte",
+            "aggregate": "sum",
+            "label": "Geplante Halte",
+            "format": "number"
+          },
+          {
+            "column": "puenktlich",
+            "aggregate": "share",
+            "of": "halte",
+            "label": "Pünktlichkeit",
+            "format": "percent"
+          },
+          {
+            "column": "verspaetet",
+            "aggregate": "share",
+            "of": "halte",
+            "label": "Verspätungsquote",
+            "format": "percent"
+          },
+          {
+            "column": "ausgefallen",
+            "aggregate": "share",
+            "of": "halte",
+            "label": "Ausfallquote",
+            "format": "percent"
+          }
+        ]
+      },
+      {
+        "type": "columns",
+        "title": "Verspätete Halte pro Monat",
+        "labels": true,
+        "x": {
+          "column": "datum",
+          "label": "Monat",
+          "format": "month"
+        },
+        "y": {
+          "column": "verspaetet",
+          "aggregate": "sum",
+          "label": "Verspätete Halte",
+          "format": "number"
+        }
+      },
+      {
+        "type": "table",
+        "title": "Monatswerte",
+        "columns": [
+          {
+            "column": "datum",
+            "label": "Monat",
+            "format": "month"
+          },
+          {
+            "column": "halte",
+            "aggregate": "sum",
+            "label": "Geplante Halte",
+            "format": "number"
+          },
+          {
+            "column": "puenktlich",
+            "aggregate": "sum",
+            "label": "Pünktlich",
+            "format": "number"
+          },
+          {
+            "column": "verspaetet",
+            "aggregate": "sum",
+            "label": "Verspätet",
+            "format": "number"
+          },
+          {
+            "column": "ausgefallen",
+            "aggregate": "sum",
+            "label": "Ausgefallen",
+            "format": "number"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rail-times",
+    "title": "Wann die Bahn sich verspätet",
+    "description": "Nach Wochentag und Uhrzeit. Halte an 100 Fernbahnhöfen, letzte zwölf Monate. Verspätet heißt mindestens 6 Minuten, der Anteil bezieht sich auf alle geplanten Halte. Daten: Deutsche Bahn und Deutscher Wetterdienst, CC BY 4.0, bearbeitet.",
+    "source": [
+      "lakehouse",
+      "auswertung",
+      "bahn_puenktlichkeit"
+    ],
+    "filters": [
+      {
+        "column": "bahnhof",
+        "label": "Bahnhof",
+        "all": "Alle Bahnhöfe"
+      },
+      {
+        "column": "zugart",
+        "label": "Zugart",
+        "all": "Alle Zugarten"
+      },
+      {
+        "column": "wetterlage",
+        "label": "Wetter",
+        "all": "Jedes Wetter"
+      }
+    ],
+    "widgets": [
+      {
+        "type": "heatmap",
+        "title": "Anteil verspäteter Halte nach Uhrzeit und Wochentag",
+        "labels": true,
+        "x": {
+          "column": "stunde",
+          "label": "Uhrzeit",
+          "format": "hour"
+        },
+        "y": {
+          "column": "wochentag",
+          "label": "Wochentag",
+          "format": "weekday"
+        },
+        "value": {
+          "column": "verspaetet",
+          "label": "Anteil verspäteter Halte",
+          "aggregate": "share",
+          "of": "halte",
+          "format": "percent"
+        }
+      },
+      {
+        "type": "table",
+        "title": "Werte je Wochentag",
+        "columns": [
+          {
+            "column": "wochentag",
+            "label": "Wochentag",
+            "format": "weekday"
+          },
+          {
+            "column": "halte",
+            "label": "Geplante Halte",
+            "aggregate": "sum",
+            "format": "number"
+          },
+          {
+            "column": "verspaetet",
+            "label": "Verspätet",
+            "aggregate": "sum",
+            "format": "number"
+          },
+          {
+            "column": "verspaetet",
+            "label": "Anteil verspäteter Halte",
+            "aggregate": "share",
+            "of": "halte",
+            "format": "percent"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rail-types",
+    "title": "Verspätungen nach Zugart",
+    "description": "Fernverkehr, Regionalverkehr und S-Bahn im Vergleich. Halte an 100 Fernbahnhöfen, letzte zwölf Monate. Verspätet heißt mindestens 6 Minuten, der Anteil bezieht sich auf alle geplanten Halte. Daten: Deutsche Bahn und Deutscher Wetterdienst, CC BY 4.0, bearbeitet.",
+    "source": [
+      "lakehouse",
+      "auswertung",
+      "bahn_puenktlichkeit"
+    ],
+    "filters": [
+      {
+        "column": "bahnhof",
+        "label": "Bahnhof",
+        "all": "Alle Bahnhöfe"
+      },
+      {
+        "column": "wetterlage",
+        "label": "Wetter",
+        "all": "Jedes Wetter"
+      }
+    ],
+    "widgets": [
+      {
+        "type": "lines",
+        "title": "Anteil verspäteter Halte pro Monat",
+        "x": {
+          "column": "datum",
+          "label": "Monat",
+          "format": "month"
+        },
+        "series": {
+          "column": "zugart",
+          "label": "Zugart"
+        },
+        "y": {
+          "column": "verspaetet",
+          "label": "Anteil verspäteter Halte",
+          "aggregate": "share",
+          "of": "halte",
+          "format": "percent"
+        }
+      },
+      {
+        "type": "table",
+        "title": "Monatswerte",
+        "columns": [
+          {
+            "column": "datum",
+            "label": "Monat",
+            "format": "month"
+          },
+          {
+            "column": "zugart",
+            "label": "Zugart"
+          },
+          {
+            "column": "halte",
+            "label": "Geplante Halte",
+            "aggregate": "sum",
+            "format": "number"
+          },
+          {
+            "column": "verspaetet",
+            "label": "Verspätet",
+            "aggregate": "sum",
+            "format": "number"
+          },
+          {
+            "column": "verspaetet",
+            "label": "Anteil verspäteter Halte",
+            "aggregate": "share",
+            "of": "halte",
+            "format": "percent"
+          }
+        ]
+      }
+    ]
+  }
+]

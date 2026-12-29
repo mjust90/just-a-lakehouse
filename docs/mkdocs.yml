@@ -1,0 +1,51 @@
+# Guide for users, German like the interface. Docs for developers: dev/ (repository only, never in this site).
+site_name: Just a Lakehouse
+docs_dir: content
+use_directory_urls: false
+
+copyright: <a class="legal" href="/legal">Impressum &amp; Datenschutz</a>   # overrides/main.html leads to /legal of this lakehouse
+
+theme:
+  name: material
+  custom_dir: overrides           # only adds the class of the design tokens to <html>
+  logo: assets/lakehouse.svg
+  favicon: assets/lakehouse-icon.svg
+  font: false                     # Geist is in brand/, no Google Fonts
+  language: de
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle: {icon: material/brightness-7, name: Dunkel}
+    - scheme: slate
+      toggle: {icon: material/brightness-4, name: Hell}
+
+# brand/ is a copy of editor/brand (this image only sees docs/), scripts/check.sh compares them.
+extra_css:
+  - brand/theme.css
+  - stylesheets/lakehouse.css
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search
+
+nav:
+  - Start: index.md
+  - Daten finden: katalog.md
+  - Mit SQL abfragen: sql.md
+  - Berichte: berichte.md
+  - Quellen: quellen.md
+  - Freigaben: freigaben.md
+  - Demodaten: demodaten.md

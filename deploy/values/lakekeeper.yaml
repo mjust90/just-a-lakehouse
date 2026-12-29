@@ -1,0 +1,223 @@
+# Lakekeeper (Iceberg REST catalog) with OpenFGA authorization and the
+# Lakekeeper OPA bridge, which Trino asks for every access decision.
+fullnameOverride: lakekeeper
+# Run DB migrations as a regular Job (not a post-install hook), so `helm --wait` works.
+helmWait: true
+lakekeeper:
+  edition: core
+catalog:
+  image:
+    repository: quay.io/lakekeeper/catalog
+    tag: v0.15.1
+  replicas: 1
+  resources:
+    requests: {cpu: 50m, memory: 96Mi}
+    limits: {memory: 384Mi}
+  dbMigrations:
+    enabled: true
+  extraEnvFrom:
+    - secretRef: {name: lakekeeper-openfga-key}
+  config:
+    LAKEKEEPER__ENABLE_DEFAULT_PROJECT: "true"
+    # User ids become `oidc~<preferred_username>` (e.g. oidc~user). Trino uses the
+    # same claim as principal, so the OPA bridge can map Trino users 1:1.
+    LAKEKEEPER__OPENID_SUBJECT_CLAIM: preferred_username
+    LAKEKEEPER__UI__OPENID_PROVIDER_URI: http://keycloak.localhost:8080/realms/lakehouse
+    LAKEKEEPER__UI__LAKEKEEPER_URL: http://lakekeeper.localhost:8080
+    RUST_LOG: info
+  service:
+    type: ClusterIP
+    externalPort: 8181
+auth:
+  oauth2:
+    # Fetched in-cluster; the discovery document announces the browser-facing issuer.
+    providerUri: http://keycloak:8080/realms/lakehouse
+    audience: lakekeeper
+    ui:
+      clientID: lakekeeper
+      scopes: openid profile email
+authz:
+  backend: openfga
+  openfga:
+    endpoint: http://openfga:8081
+    store: lakekeeper
+internalOpenFGA: false
+secretBackend:
+  type: Postgres
+  postgres:
+    encryptionKeySecret: lakekeeper-credentials
+    encryptionKeySecretKey: encryptionKey
+postgresql:
+  enabled: false
+externalDatabase:
+  type: postgres
+  host_read: postgres
+  host_write: postgres
+  port: 5432
+  database: lakekeeper
+  user: lakekeeper
+  passwordSecret: lakekeeper-credentials
+  passwordSecretKey: db-password
+OPABridge:
+  enabled: true
+  resources:
+    requests: {cpu: 25m, memory: 64Mi}
+    limits: {memory: 256Mi}
+  lakekeeper:
+    url: http://localhost:8181
+    existingSecret: lakekeeper-opa-credentials
+  catalogs:
+    - trinoCatalog: lakehouse
+      lakekeeperWarehouse: lakehouse
+  # Trino technical user for the Trino web UI (sees all queries).
+  adminUsers: [trino-ops]
+  allowUnmanagedCatalogs: false
+  customPolicies:
+    lakehouse.rego: |
+      package trino
+
+      # --- Superset: authenticates as superset-svc, runs queries as the signed-in user.
+      technical_users := {"superset-svc", "trino-ops", "sources-svc"}
+
+      allow if {
+      	input.action.operation == "ImpersonateUser"
+      	input.context.identity.user == "superset-svc"
+      	not input.action.resource.user.user in technical_users
+      }
+
+      # --- Connected sources (not managed by Lakekeeper): sources.json -> sources.rego, and databases connected in the
+      # workspace. Those are described in Lakekeeper, namespace verbindungen.<name>: released tables and the groups that may read
+      # them (editor/databases.py). No answer means no access. A configured source always wins over one of the same name.
+      source(catalog) := sources[catalog]
+
+      source(catalog) := {"groups": json.unmarshal(p["source.groups"]), "tables": json.unmarshal(p["source.tables"])} if {
+      	_addable(catalog)
+      	regex.match("^[a-z][a-z0-9_]*$", catalog)
+      	warehouse := data.lakekeeper.warehouse_id_for_name("default", "lakehouse")
+      	p := _lakekeeper_get(sprintf("/catalog/v1/%v/namespaces/verbindungen%%1F%v", [warehouse, catalog])).properties
+      }
+
+      # The helper next to Trino (scripts/source_agent.py) creates and removes these catalogs and lists their tables. It reads no data.
+      service_allows(operation, resource) if {
+      	input.context.identity.user == "sources-svc"
+      	operation in {"CreateCatalog", "DropCatalog", "AccessCatalog", "FilterCatalogs", "ShowSchemas"}
+      	_addable(resource.catalog.name)
+      }
+
+      service_allows(operation, resource) if {
+      	input.context.identity.user == "sources-svc"
+      	operation in {"FilterSchemas", "ShowTables"}
+      	_addable(resource.schema.catalogName)
+      }
+
+      service_allows(operation, resource) if {
+      	input.context.identity.user == "sources-svc"
+      	operation in {"FilterTables", "ShowColumns", "FilterColumns"}
+      	_addable(resource.table.catalogName)
+      }
+
+      service_allows("SelectFromColumns", resource) if {
+      	input.context.identity.user == "sources-svc"
+      	_addable(resource.table.catalogName)
+      	resource.table.schemaName == "information_schema"
+      }
+
+      _addable(catalog) if {
+      	not catalog in {"lakehouse", "system"}
+      	not catalog in object.keys(sources)
+      }
+
+      allow if service_allows(input.action.operation, input.action.resource)
+
+      # Read-only, only for members of the source's groups and only for its released tables.
+      # Nothing else is allowed, in particular not the table function system.query, which
+      # would send any SQL to the source and so bypass the table list.
+      source_allows(operation, resource) if {
+      	operation in {"AccessCatalog", "FilterCatalogs", "ShowSchemas"}
+      	source_member(resource.catalog.name)
+      }
+
+      source_allows(operation, resource) if {
+      	operation in {"FilterSchemas", "ShowTables"}
+      	source_schema_visible(resource.schema)
+      	source_member(resource.schema.catalogName)
+      }
+
+      source_allows(operation, resource) if {
+      	operation in {"FilterTables", "ShowColumns", "FilterColumns", "SelectFromColumns", "ShowCreateTable"}
+      	source_table_released(resource.table)
+      	source_member(resource.table.catalogName)
+      }
+
+      source_schema_visible(schema) if schema.schemaName == "information_schema"
+
+      source_schema_visible(schema) if {
+      	some table in source(schema.catalogName).tables
+      	startswith(table, concat("", [schema.schemaName, "."]))
+      }
+
+      source_table_released(table) if {
+      	concat(".", [table.schemaName, table.tableName]) in source(table.catalogName).tables
+      }
+
+      source_table_released(table) if {
+      	table.schemaName == "information_schema"
+      	table.tableName in allowed_information_schema_tables
+      }
+
+      # Group = Lakekeeper role of the same name, kept in sync with Keycloak (lakekeeper-role-sync).
+      # No answer from Lakekeeper means no access.
+      source_member(catalog) if {
+      	some group in source(catalog).groups
+      	some role in _lakekeeper_get("/management/v1/role?pageSize=1000").roles
+      	role.name == group
+      	path := sprintf("/management/v1/role/%v/members?type=user&pageSize=1000", [role.id])
+      	some member in _lakekeeper_get(path).members
+      	member.id == concat("~", ["oidc", trino_user_id])
+      }
+
+      # The loader of database tables (scripts/table_loader.py) reads the released tables of connections that admins gave a schedule
+      # (namespace importe.<name>), never those of sources.json. It writes with the grants Lakekeeper has for it.
+      source_member(catalog) if {
+      	input.context.identity.user == "service-account-table-loader"
+      	_addable(catalog)
+      	warehouse := data.lakekeeper.warehouse_id_for_name("default", "lakehouse")
+      	_lakekeeper_get(sprintf("/catalog/v1/%v/namespaces/importe%%1F%v", [warehouse, catalog])).properties["import.plan"]
+      }
+
+      _lakekeeper_get(path) := response.body if {
+      	query_id := object.get(input.context, "queryId", "trino")
+      	response := data.lakekeeper.authenticated_http_send_cached("default", "GET", path, null, query_id, 10)
+      	response.status_code == 200
+      }
+
+      allow if source_allows(input.action.operation, input.action.resource)
+
+      # Lists are decided per table here; the bridge's allow_unmanaged decides once per catalog.
+      batch contains i if {
+      	input.action.operation in {"FilterSchemas", "FilterTables", "SelectFromColumns"}
+      	some i, resource in input.action.filterResources
+      	source_allows(input.action.operation, resource)
+      }
+
+      batch contains i if {
+      	input.action.operation in {"FilterSchemas", "FilterTables", "SelectFromColumns"}
+      	some i, resource in input.action.filterResources
+      	service_allows(input.action.operation, resource)
+      }
+    # What Trino asks (opa.policy.uri): the rules above, but catalogs only change through sources-svc. Otherwise whoever
+    # may delete the warehouse could replace a catalog and send secrets of Trino (${ENV:...}) to a server of their own.
+    entry.rego: |
+      package lakehouse
+
+      default allow := false
+
+      allow if {
+      	data.trino.allow
+      	not _refused
+      }
+
+      _refused if {
+      	input.action.operation in {"CreateCatalog", "DropCatalog"}
+      	input.context.identity.user != "sources-svc"
+      }

@@ -1,0 +1,57 @@
+/* Keycloak login pages (keycloak.v2, PatternFly 5) in the design of the workspace: same tokens as the workspace,
+   grey page, white card without a frame, petrol for actions. Only its tokens, no fixed colours. */
+html.js-tokens {
+  --pf-v5-global--FontFamily--text: var(--js-font);
+  --pf-v5-global--FontFamily--heading: var(--js-font);
+  --pf-v5-global--FontFamily--monospace: var(--js-mono);
+  --pf-v5-global--primary-color--100: var(--js-action);
+  --pf-v5-global--primary-color--200: var(--js-action-hover);
+  --pf-v5-global--link--Color: var(--js-action);
+  --pf-v5-global--link--Color--hover: var(--js-action-hover);
+  --pf-v5-global--Color--100: var(--js-text);
+  --pf-v5-global--Color--200: var(--js-muted);
+  --pf-v5-global--BorderColor--100: var(--js-border);
+  --pf-v5-global--BorderColor--200: var(--js-muted);
+  --pf-v5-global--BorderRadius--sm: var(--js-r-md);
+  --pf-v5-global--active-color--100: var(--js-action);
+  --keycloak-card-top-color: transparent;
+  font-variant-ligatures: none;
+}
+.login-pf body { background: var(--js-subtle); color: var(--js-text); }
+.pf-v5-c-login__container { grid-template-columns: minmax(0, 26rem); }
+#kc-header-wrapper {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0 !important; letter-spacing: 0 !important;   /* the name stays for screen readers, the picture shows it */
+}
+#kc-header-wrapper::before { content: ""; width: 212px; height: 40px; background: url(../img/lakehouse-logo.svg) center / contain no-repeat; }
+.pf-v5-c-login__main { background: var(--js-panel); border-radius: var(--js-r-lg); box-shadow: none; }
+.pf-v5-c-login__main-header { border-top: 0; }
+.pf-v5-c-title { color: var(--js-heading); font-weight: 650; letter-spacing: -.02em; }
+.pf-v5-c-title.pf-m-3xl { font-size: 1.5rem; }
+.pf-v5-c-form__label-text { color: var(--js-heading); font-weight: 600; }
+.pf-v5-c-title.pf-m-3xl { --pf-v5-c-title--m-3xl--FontWeight: 650; }
+/* fields: one plain frame (PatternFly draws borders with ::before/::after), petrol on focus, red on error */
+.pf-v5-c-form-control::before, .pf-v5-c-form-control::after { border: 0 !important; }
+.pf-v5-c-form-control { border: 1px solid var(--js-border); border-radius: var(--js-r-md); background: var(--js-panel); color: var(--js-heading); }
+.pf-v5-c-form-control:hover { border-color: var(--js-muted); }
+.pf-v5-c-form-control:focus-within { border-color: var(--js-action); box-shadow: 0 0 0 1px var(--js-action); }
+.pf-v5-c-form-control:has(input[aria-invalid="true"]) { border-color: var(--js-danger); }
+.pf-v5-c-form-control > input { color: var(--js-heading); outline: none; }
+.pf-v5-c-input-group .pf-v5-c-form-control { border-radius: var(--js-r-md) 0 0 var(--js-r-md); }
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control { margin-left: -1px; border: 1px solid var(--js-border); border-radius: 0 var(--js-r-md) var(--js-r-md) 0; color: var(--js-muted); }
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control::after { border: 0; }
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control:hover { color: var(--js-action); }
+.pf-v5-c-button { --pf-v5-c-button--BorderRadius: var(--js-r-md); font-weight: 600; }
+.pf-v5-c-button.pf-m-primary { --pf-v5-c-button--m-primary--BackgroundColor: var(--js-action); --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--js-action-hover); --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--js-action-hover); }
+/* second way to sign in: quiet frame like the other buttons in the workspace, light petrol while pressed */
+#kc-social-providers .pf-v5-c-button.pf-m-tertiary { border: 1px solid var(--js-border); background: var(--js-panel); color: var(--js-heading); }
+#kc-social-providers .pf-v5-c-button.pf-m-tertiary::after { border: 0; }
+#kc-social-providers .pf-v5-c-button.pf-m-tertiary:hover { border-color: var(--js-muted); background: var(--js-subtle); }
+#kc-social-providers .pf-v5-c-button.pf-m-tertiary:is(:active, .pf-m-aria-disabled) { border-color: var(--js-action); background: var(--js-tint); color: var(--js-action); }
+/* Keycloak locks a button after the click, PatternFly would paint it grey */
+.pf-v5-c-button.pf-m-primary:is(:disabled, .pf-m-disabled, .pf-m-aria-disabled) { background: var(--js-action-hover); color: var(--js-white); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--js-action); outline-offset: 2px; }
+.pf-v5-c-alert { border-radius: var(--js-r-md); }
+.legal-link { display: block; justify-self: stretch; text-align: center; margin-top: 16px; color: var(--js-muted); font-size: 13px; }
+.legal-link:hover { color: var(--js-action); }
+@media (max-width: 575px) { .pf-v5-c-login__main { margin-inline: 12px; } }

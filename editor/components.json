@@ -1,0 +1,12 @@
+[
+  {"id": "lakekeeper", "name": "Lakekeeper", "group": "Zugriff regeln", "purpose": "Katalog und Berechtigungen", "host": "lakekeeper"},
+  {"id": "trino", "name": "Trino", "group": "Abfragen und auswerten", "purpose": "SQL-Engine, laufende und letzte Abfragen", "host": "trino", "path": "/ui/", "groups": ["lakehouse-admins"]},
+  {"id": "superset", "name": "Superset", "group": "Abfragen und auswerten", "purpose": "Dashboards und Diagramme", "host": "superset", "path": "/login/keycloak"},
+  {"id": "keycloak", "name": "Keycloak", "group": "Zugriff regeln", "purpose": "Benutzer und Gruppen", "host": "keycloak", "path": "/admin/lakehouse/console/", "groups": ["lakehouse-admins"]},
+  {"id": "iceberg", "name": "Apache Iceberg", "group": "Daten speichern", "purpose": "Offenes Tabellenformat der Daten", "icon": "table"},
+  {"id": "objectstore", "name": "Silo", "group": "Daten speichern", "purpose": "Objektspeicher (S3) für die Dateien, auf Basis von MinIO", "icon": "folder"},
+  {"id": "postgres", "name": "PostgreSQL", "group": "Daten speichern", "purpose": "Datenbank für Katalog, Konten und Dashboards", "icon": "database"},
+  {"id": "openfga", "name": "OpenFGA", "group": "Zugriff regeln", "purpose": "Speichert, wer worauf zugreifen darf", "icon": "relations"},
+  {"id": "opa", "name": "Open Policy Agent", "group": "Zugriff regeln", "purpose": "Setzt die Rechte bei jeder Abfrage durch", "icon": "policy"},
+  {"id": "docs", "name": "Dokumentation", "purpose": "Anleitung zu diesem Lakehouse", "host": "docs"}
+]

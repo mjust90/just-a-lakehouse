@@ -1,0 +1,29 @@
+# Rail punctuality and weather: rohdaten (loaded by ../load, weather imported) -> auswertung (views, one table for reports).
+name: rail_weather
+version: 0.2.0
+config-version: 2
+profile: lakehouse
+model-paths: [models]
+macro-paths: [macros]
+seed-paths: [seeds]
+test-paths: [tests]
+clean-targets: [target, dbt_packages]
+# Descriptions from the .yml files become comments, the workspace shows them in the catalog.
+seeds:
+  rail_weather:
+    +schema: rohdaten
+    +persist_docs: {relation: true, columns: true}
+    bahn_bahnhoefe:
+      +column_types: {eva_nummer: varchar, wetterstation_id: varchar, bahnhofsnummer: bigint}
+    beispiele:   # behind the example files of the demo (../samples.py), only readable for its visitors
+      +schema: beispiele
+models:
+  rail_weather:
+    +persist_docs: {relation: true, columns: true}
+    rohdaten:
+      +schema: rohdaten
+      +materialized: table
+    auswertung:
+      +schema: auswertung
+      +materialized: view
+      +view_security: invoker

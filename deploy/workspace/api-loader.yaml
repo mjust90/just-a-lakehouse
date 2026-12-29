@@ -1,0 +1,64 @@
+# Loads the APIs that admins described in the workspace into tables (scripts/api_loader.py). No state of its own: everything is in
+# Lakekeeper. A pod of its own, because it calls servers of others: it has neither the passwords of databases nor a way to
+# anything in the cluster but Lakekeeper, Keycloak and Trino.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-loader
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy: {type: Recreate}   # never two at once: both would load
+  selector:
+    matchLabels: {app: api-loader}
+  template:
+    metadata:
+      labels: {app: api-loader}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65534, fsGroup: 65534, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: loader
+          image: python:3.13-slim   # with openssl and time zones, unlike alpine
+          command: [python, -u, /scripts/api_loader.py]
+          env:
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - name: API_LOADER_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: api-loader-credentials, key: CLIENT_SECRET}}
+          resources:
+            requests: {cpu: 10m, memory: 48Mi}
+            limits: {memory: 768Mi}   # an answer of 25 MB is many times that as Python objects
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: scripts, mountPath: /scripts, readOnly: true}
+            - {name: key, mountPath: /api-key, readOnly: true}
+      volumes:
+        - name: scripts
+          configMap: {name: api-loader}
+        - name: key
+          secret: {secretName: api-key, items: [{key: private.pem, path: private.pem}]}
+---
+# The program refuses internal addresses itself. This holds even if it could be tricked.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-loader
+spec:
+  podSelector: {matchLabels: {app: api-loader}}
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}, podSelector: {matchLabels: {k8s-app: kube-dns}}}]
+      ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+    - to: [{podSelector: {matchLabels: {app: keycloak}}}]
+      ports: [{port: 8080}]
+    - to: [{podSelector: {matchLabels: {app.kubernetes.io/name: lakekeeper}}}]
+      ports: [{port: 8181}]
+    - to: [{podSelector: {matchLabels: {app.kubernetes.io/name: trino}}}]
+      ports: [{port: 8080}]
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3]
+      ports: [{port: 443}]

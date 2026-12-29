@@ -1,0 +1,43 @@
+# Loads the open data into the cluster (load.py). Started by rail/run.sh, not part of the deployment.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rail-weather-load
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 7200
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: load
+          image: python:3.13-slim
+          command:
+            - sh
+            - -ec
+            - |
+              pip install -q --no-cache-dir --disable-pip-version-check --target /tmp/lib \
+                duckdb==1.5.4 'pyiceberg[pyarrow,pyiceberg-core]==0.12.0' 'psycopg[binary]==3.3.10'
+              PYTHONPATH=/tmp/lib exec python -u /load/load.py $PARTS
+          env:
+            - {name: HOME, value: /tmp}
+            - {name: PARTS, value: ""}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: postgres-credentials, key: POSTGRES_PASSWORD}}
+            - name: TRINO_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: trino-credentials, key: TRINO_CLIENT_SECRET}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {memory: 2560Mi}
+          volumeMounts:
+            - {name: load, mountPath: /load, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: load
+          configMap: {name: rail-weather-load}
+        - name: tmp
+          emptyDir: {sizeLimit: 3Gi}

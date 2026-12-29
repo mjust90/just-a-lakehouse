@@ -1,0 +1,119 @@
+eva_nummer,bahnhofsnummer,bahnhof,stadt,bundesland,breitengrad,laengengrad,wetterstation_id,wetterstation,entfernung_km
+08011160,1071,Berlin Hauptbahnhof,Berlin,Berlin,52.52559,13.36955,00433,Berlin-Tempelhof,6.8
+08089021,1071,Berlin Hauptbahnhof,Berlin,Berlin,52.52559,13.36955,00433,Berlin-Tempelhof,6.8
+08098160,1071,Berlin Hauptbahnhof,Berlin,Berlin,52.52559,13.36955,00433,Berlin-Tempelhof,6.8
+08000261,4234,München Hbf,München,Bayern,48.14023,11.55833,03379,München-Stadt,2.8
+08098261,4234,München Hbf,München,Bayern,48.14023,11.55833,03379,München-Stadt,2.8
+08098262,4234,München Hbf,München,Bayern,48.14023,11.55833,03379,München-Stadt,2.8
+08098263,4234,München Hbf,München,Bayern,48.14023,11.55833,03379,München-Stadt,2.8
+08000105,1866,Frankfurt (Main) Hbf,Frankfurt am Main,Hessen,50.10668,8.66283,07341,Offenbach-Wetterpark,9.0
+08098105,1866,Frankfurt (Main) Hbf,Frankfurt am Main,Hessen,50.10668,8.66283,07341,Offenbach-Wetterpark,9.0
+08000152,2545,Hannover Hbf,Hannover,Niedersachsen,52.37676,9.74102,02014,Hannover,10.6
+08000207,3320,Köln Hbf,Köln,Nordrhein-Westfalen,50.94303,6.95873,02667,Köln/Bonn,16.4
+08002549,2514,Hamburg Hbf,Hamburg,Hamburg,53.55274,10.00691,01975,Hamburg-Fuhlsbüttel,9.0
+08098549,2514,Hamburg Hbf,Hamburg,Hamburg,53.55274,10.00691,01975,Hamburg-Fuhlsbüttel,9.0
+08000096,6071,Stuttgart Hbf,Stuttgart,Baden-Württemberg,48.78478,9.18276,04928,Stuttgart (Schnarrenberg),5.0
+08098096,6071,Stuttgart Hbf,Stuttgart,Baden-Württemberg,48.78478,9.18276,04928,Stuttgart (Schnarrenberg),5.0
+08000284,4593,Nürnberg Hbf,Nürnberg,Bayern,49.44562,11.08299,03668,Nürnberg,6.7
+08000085,1401,Düsseldorf Hbf,Düsseldorf,Nordrhein-Westfalen,51.21996,6.79432,01078,Düsseldorf,8.6
+08000244,3925,Mannheim Hbf,Mannheim,Baden-Württemberg,49.47935,8.46892,05906,Mannheim,7.1
+08070003,7982,Frankfurt am Main Flughafen Fernbahnhof,Frankfurt (Main),Hessen,50.05317,8.57019,01420,Frankfurt/Main,4.6
+08011113,4859,Berlin Südkreuz,Berlin,Berlin,52.47505,13.36532,00433,Berlin-Tempelhof,2.6
+08089073,4859,Berlin Südkreuz,Berlin,Berlin,52.47505,13.36532,00433,Berlin-Tempelhof,2.6
+08000086,1374,Duisburg Hbf,Duisburg,Nordrhein-Westfalen,51.42979,6.7759,01303,Essen-Bredeney,13.6
+08000080,1289,Dortmund Hbf,Dortmund,Nordrhein-Westfalen,51.5179,7.45929,05480,Werl,30.3
+08010101,1634,Erfurt Hbf,Erfurt,Thüringen,50.97236,11.03799,01270,Erfurt-Weimar,5.5
+08003200,3127,Kassel-Wilhelmshöhe,Kassel,Hessen,51.31256,9.44712,15207,Schauenburg-Elgershausen,6.9
+08010404,561,Berlin-Spandau,Berlin,Berlin,52.53465,13.1969,00403,Berlin-Dahlem (FU),11.5
+08089083,561,Berlin-Spandau,Berlin,Berlin,52.53465,13.1969,00403,Berlin-Dahlem (FU),11.5
+08000128,2218,Göttingen,Göttingen,Niedersachsen,51.53681,9.92607,01691,Göttingen,4.4
+08000115,1973,Fulda,Fulda,Hessen,50.55491,9.68417,02171,"Hersfeld, Bad",33.2
+08000098,1690,Essen Hbf,Essen,Nordrhein-Westfalen,51.45135,7.01479,01303,Essen-Bredeney,6.2
+08010205,3631,Leipzig Hbf,Leipzig,Sachsen,51.34547,12.38206,02928,Leipzig-Holzhausen,5.6
+08089318,3631,Leipzig Hbf,Leipzig,Sachsen,51.34547,12.38206,02928,Leipzig-Holzhausen,5.6
+08098205,3631,Leipzig Hbf,Leipzig,Sachsen,51.34547,12.38206,02928,Leipzig-Holzhausen,5.6
+08000191,3107,Karlsruhe Hbf,Karlsruhe,Baden-Württemberg,48.99352,8.40218,04177,Rheinstetten,5.8
+08000013,220,Augsburg Hbf,Augsburg,Bayern,48.36544,10.88557,00232,Augsburg,7.8
+08000147,2519,Hamburg-Harburg,Hamburg,Hamburg,53.45591,9.9917,01975,Hamburg-Fuhlsbüttel,19.7
+08098147,2519,Hamburg-Harburg,Hamburg,Hamburg,53.45591,9.9917,01975,Hamburg-Fuhlsbüttel,19.7
+08000260,6945,Würzburg Hbf,Würzburg,Bayern,49.8018,9.93578,05705,Würzburg,3.8
+08000170,6323,Ulm Hbf,Ulm,Baden-Württemberg,48.3994,9.98261,15444,Ulm-Mähringen,6.5
+08010159,2498,Halle (Saale) Hbf,Halle,Sachsen-Anhalt,51.47751,11.98709,02878,"Lauchstädt, Bad",12.2
+08000041,724,Bochum Hbf,Bochum,Nordrhein-Westfalen,51.47861,7.22328,01303,Essen-Bredeney,19.6
+08002553,2517,Hamburg-Altona,Hamburg,Hamburg,53.55269,9.93517,01975,Hamburg-Fuhlsbüttel,9.6
+08098553,2517,Hamburg-Altona,Hamburg,Hamburg,53.55269,9.93517,01975,Hamburg-Fuhlsbüttel,9.6
+08011102,528,Berlin Gesundbrunnen,Berlin,Berlin,52.54896,13.38851,00433,Berlin-Tempelhof,9.1
+08089015,528,Berlin Gesundbrunnen,Berlin,Berlin,52.54896,13.38851,00433,Berlin-Tempelhof,9.1
+08002548,2513,Hamburg Dammtor,Hamburg,Hamburg,53.56075,9.98957,01975,Hamburg-Fuhlsbüttel,8.1
+08006552,6859,Wolfsburg Hbf,Wolfsburg,Niedersachsen,52.4295,10.78778,00662,Braunschweig,27.8
+08010255,530,Berlin Ostbahnhof,Berlin,Berlin,52.51049,13.43468,00433,Berlin-Tempelhof,5.3
+08089185,530,Berlin Ostbahnhof,Berlin,Berlin,52.51049,13.43468,00433,Berlin-Tempelhof,5.3
+08000050,855,Bremen Hbf,Bremen,Bremen,53.08348,8.81383,00691,Bremen,4.4
+08000149,2528,Hamm (Westf) Hbf,Hamm,Nordrhein-Westfalen,51.67808,7.80782,05480,Werl,12.6
+08010089,1352,Dresden-Neustadt,Dresden,Sachsen,51.0659,13.7407,01048,Dresden-Klotzsche,6.9
+08010085,1343,Dresden Hbf,Dresden,Sachsen,51.04056,13.73203,01048,Dresden-Klotzsche,9.8
+08004158,4266,München-Pasing,München,Bayern,48.14985,11.46187,03379,München-Stadt,6.2
+08000263,4280,Münster (Westf) Hbf,Münster,Nordrhein-Westfalen,51.95657,7.63572,01766,Münster/Osnabrück,20.2
+08000049,835,Braunschweig Hbf,Braunschweig,Niedersachsen,52.25222,10.5403,00662,Braunschweig,7.7
+08000107,1893,Freiburg (Breisgau) Hbf,Freiburg im Breisgau,Baden-Württemberg,47.9977,7.84117,01443,Freiburg,2.9
+08000036,622,Bielefeld Hbf,Bielefeld,Nordrhein-Westfalen,52.02926,8.53272,04371,"Salzuflen, Bad",17.2
+08005556,5840,Siegburg/Bonn,Siegburg,Nordrhein-Westfalen,50.79391,7.20303,00603,Königswinter-Heiderhof,7.2
+08000294,4787,Osnabrück Hbf,Osnabrück,Niedersachsen,52.27285,8.06178,00342,Belm,8.8
+08000320,5348,Rosenheim,Rosenheim,Bayern,47.85002,12.1192,00856,Chieming,31.6
+08010334,6010,Stendal Hbf,Stendal,Sachsen-Anhalt,52.59472,11.85441,01605,Genthin,31.0
+08000156,2628,Heidelberg Hbf,Heidelberg,Baden-Württemberg,49.40357,8.67544,05906,Mannheim,14.2
+08000183,2993,Ingolstadt Hbf,Ingolstadt,Bayern,48.74454,11.43734,01587,Gelbelsee,22.6
+08003368,3329,Köln Messe/Deutz,Köln,Nordrhein-Westfalen,50.94087,6.975,02667,Köln/Bonn,15.4
+08073368,3329,Köln Messe/Deutz,Köln,Nordrhein-Westfalen,50.94087,6.975,02667,Köln/Bonn,15.4
+08083368,3329,Köln Messe/Deutz,Köln,Nordrhein-Westfalen,50.94087,6.975,02667,Köln/Bonn,15.4
+08000238,3855,Lüneburg,Lüneburg,Niedersachsen,53.24966,10.41989,00591,Boizenburg,23.7
+08000290,4745,Offenburg,Offenburg,Baden-Württemberg,48.47648,7.94672,02812,Lahr,15.2
+08000262,4241,München Ost,München,Bayern,48.12744,11.60497,03379,München-Stadt,6.1
+08000168,6310,Uelzen,Uelzen,Niedersachsen,52.96978,10.55305,03093,Lüchow,39.1
+08010222,3863,Lutherstadt Wittenberg Hbf,Lutherstadt Wittenberg,Sachsen-Anhalt,51.86781,12.66229,05629,Wittenberg,2.7
+08000150,2537,Hanau Hbf,Hanau,Hessen,50.12095,8.929,07341,Offenbach-Wetterpark,10.8
+08000010,187,Aschaffenburg Hbf,Aschaffenburg,Bayern,49.98056,9.1437,07412,Neuhütten/Spessart,20.3
+08000118,2052,Gelsenkirchen Hbf,Gelsenkirchen,Nordrhein-Westfalen,51.5049,7.10245,01303,Essen-Bredeney,14.6
+08000206,3299,Koblenz Hbf,Koblenz,Rheinland-Pfalz,50.35093,7.58835,00161,Andernach,14.4
+08000073,5865,Singen (Hohentwiel),Singen,Baden-Württemberg,47.75888,8.84127,02712,Konstanz,22.8
+08010097,1528,Eisenach Hbf,Eisenach,Thüringen,50.97692,10.33199,07368,Eisenach,3.4
+08010224,3881,Magdeburg Hbf,Magdeburg,Sachsen-Anhalt,52.13051,11.62696,03126,Magdeburg,4.3
+08000044,767,Bonn Hbf,Bonn,Nordrhein-Westfalen,50.73201,7.09714,00603,Königswinter-Heiderhof,7.5
+08000286,4648,Oberhausen Hbf,Oberhausen,Nordrhein-Westfalen,51.47488,6.85159,01303,Essen-Bredeney,11.3
+08000068,1126,Darmstadt Hbf,Darmstadt,Hessen,49.8725,8.62964,01420,Frankfurt/Main,18.7
+08000240,3898,Mainz Hbf,Mainz,Rheinland-Pfalz,50.00112,8.25872,01420,Frankfurt/Main,19.0
+08000082,1400,Düsseldorf Flughafen,Düsseldorf,Nordrhein-Westfalen,51.29201,6.78684,01078,Düsseldorf,1.3
+08000025,393,Bamberg,Bamberg,Bayern,49.90076,10.89949,00282,Bamberg,3.3
+08000252,4120,Minden (Westf),Minden,Nordrhein-Westfalen,52.29014,8.93473,04371,"Salzuflen, Bad",24.1
+08010050,680,Bitterfeld,Bitterfeld-Wolfen,Sachsen-Anhalt,51.62286,12.31685,02932,Leipzig/Halle,21.6
+08002041,1856,Frankfurt (Main) Süd,Frankfurt am Main,Hessen,50.09936,8.68646,07341,Offenbach-Wetterpark,7.2
+08000169,2765,Hildesheim Hbf,Hildesheim,Niedersachsen,52.16063,9.9535,07367,Alfeld,24.0
+08000774,371,Baden-Baden,Baden-Baden,Baden-Württemberg,48.79033,8.19083,04177,Rheinstetten,22.7
+08000177,2906,Horb,Horb,Baden-Württemberg,48.44147,8.68898,13965,Balingen-Bronnhaupten,21.8
+08000322,5405,Rottweil,Rottweil,Baden-Württemberg,48.1653,8.6393,13965,Balingen-Bronnhaupten,16.9
+08003693,3729,Lindau-Reutin,Lindau-Reutin,Bayern,47.55238,9.70329,04094,"Weingarten, Kr. Ravensburg",28.9
+08000163,6292,Tuttlingen,Tuttlingen,Baden-Württemberg,47.98058,8.79854,13965,Balingen-Bronnhaupten,31.5
+08002461,2438,Gütersloh Hbf,Gütersloh,Nordrhein-Westfalen,51.90694,8.38507,04371,"Salzuflen, Bad",33.4
+08000225,3609,Leer (Ostfriesl),Leer,Niedersachsen,53.23165,7.46528,05839,Emden,23.4
+08001768,1580,Emden Hbf,Emden,Niedersachsen,53.36904,7.19518,05839,Emden,3.1
+08000001,1,Aachen Hbf,Aachen,Nordrhein-Westfalen,50.7678,6.0915,15000,Aachen-Orsbach,5.8
+08000667,4169,Montabaur,Montabaur,Rheinland-Pfalz,50.44483,7.82533,06344,Runkel-Ennerich,23.2
+08003680,3723,Limburg Süd,Limburg,Hessen,50.3825,8.09611,06344,Runkel-Ennerich,3.5
+08001055,720,Böblingen,Böblingen,Baden-Württemberg,48.68776,9.00413,04931,Stuttgart-Echterdingen,16.1
+08010195,3382,Köthen,Köthen,Sachsen-Anhalt,51.75193,11.98936,02932,Leipzig/Halle,39.3
+08010297,5276,Riesa,Riesa,Sachsen,51.30965,13.28773,03811,Oschatz,13.6
+08001844,1650,Erlangen,Erlangen,Bayern,49.59583,11.00164,03668,Nürnberg,11.0
+08000316,5251,Rheine,Rheine,Nordrhein-Westfalen,52.2763,7.43426,01766,Münster/Osnabrück,23.9
+08000031,488,Bensheim,Bensheim,Hessen,49.68133,8.61672,05906,Mannheim,19.9
+08000377,6622,Weinheim (Bergstr) Hbf,Weinheim,Baden-Württemberg,49.5533,8.66535,05906,Mannheim,9.3
+08010304,5365,Rostock Hbf,Rostock,Mecklenburg-Vorpommern,54.07825,12.13108,04271,Rostock-Warnemünde,11.8
+08000266,6914,Wuppertal Hbf,Wuppertal,Nordrhein-Westfalen,51.25436,7.14954,01303,Essen-Bredeney,20.9
+08000116,6240,Traunstein,Traunstein,Bayern,47.86973,12.6388,00856,Chieming,7.5
+08000108,1906,Freilassing,Freilassing,Bayern,47.83692,12.97719,19856,Schönau am Königssee,24.9
+08010136,2209,Gotha,Gotha,Thüringen,50.93907,10.71257,01270,Erfurt-Weimar,18.1
+08000162,2708,Herford,Herford,Nordrhein-Westfalen,52.11961,8.66364,04371,"Salzuflen, Bad",6.3
+08006053,6390,Vaihingen (Enz),Vaihingen (Enz),Baden-Württemberg,48.94812,8.95763,03362,Mühlacker,6.7
+08010113,1859,Frankfurt (Oder),Frankfurt (Oder),Brandenburg,52.33642,14.5465,03158,Manschnow,23.4
+08000307,5160,Recklinghausen Hbf,Recklinghausen,Nordrhein-Westfalen,51.61636,7.20349,01303,Essen-Bredeney,28.7
+08000142,2457,Hagen Hbf,Hagen,Nordrhein-Westfalen,51.36275,7.46025,03098,Lüdenscheid,18.2
+08010022,335,Bad Schandau,Bad Schandau,Sachsen,50.91929,14.13754,02985,Lichtenhain-Mittelndorf,5.5

@@ -1,0 +1,7 @@
+# Tables behind the example files of the public demo. The files themselves (editor/samples/) come from these lists: rail/samples.py.
+# The descriptions are the mark of an upload (editor/upload.js), so the names of the files have to stay in them.
+version: 2
+seeds:
+  - {name: feiertage, description: "Datei: feiertage.csv", config: {column_types: {datum: date}}}
+  - {name: sommerferien_2026, description: "Datei: sommerferien-2026.xlsx", config: {column_types: {beginn: date, ende: date}}}
+  - {name: grossveranstaltungen, description: "Datei: grossveranstaltungen.json", config: {column_types: {beginn: date, ende: date}}}

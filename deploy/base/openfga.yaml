@@ -1,0 +1,58 @@
+# OpenFGA: relationship-based authorization store used by Lakekeeper.
+# Protected with a pre-shared key; only Lakekeeper talks to it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: openfga
+spec:
+  selector: {app: openfga}
+  ports:
+    - {name: http, port: 8080}
+    - {name: grpc, port: 8081}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openfga
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: openfga}
+  template:
+    metadata:
+      labels: {app: openfga}
+    spec:
+      initContainers:
+        - name: migrate
+          image: openfga/openfga:v1.23.0
+          args: [migrate]
+          env:
+            - {name: OPENFGA_DATASTORE_ENGINE, value: postgres}
+            - name: OPENFGA_DATASTORE_URI
+              valueFrom: {secretKeyRef: {name: openfga-credentials, key: OPENFGA_DATASTORE_URI}}
+          resources:
+            limits: {memory: 128Mi}
+      containers:
+        - name: openfga
+          image: openfga/openfga:v1.23.0
+          args: [run]
+          env:
+            - {name: OPENFGA_DATASTORE_ENGINE, value: postgres}
+            - name: OPENFGA_DATASTORE_URI
+              valueFrom: {secretKeyRef: {name: openfga-credentials, key: OPENFGA_DATASTORE_URI}}
+            - {name: OPENFGA_AUTHN_METHOD, value: preshared}
+            - name: OPENFGA_AUTHN_PRESHARED_KEYS
+              valueFrom: {secretKeyRef: {name: openfga-credentials, key: OPENFGA_AUTHN_PRESHARED_KEYS}}
+            - {name: OPENFGA_PLAYGROUND_ENABLED, value: "false"}
+            - {name: OPENFGA_DATASTORE_MAX_OPEN_CONNS, value: "20"}
+            - {name: OPENFGA_CHECK_QUERY_CACHE_ENABLED, value: "true"}
+            - {name: OPENFGA_CACHE_CONTROLLER_ENABLED, value: "true"}
+          ports:
+            - {containerPort: 8080}
+            - {containerPort: 8081}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}

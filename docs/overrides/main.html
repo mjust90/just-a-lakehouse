@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block extrahead %}
+  <!-- design tokens apply under .js-tokens, set before the first paint (as in the workspace) -->
+  <script>document.documentElement.classList.add("js-tokens")</script>
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <!-- the legal page belongs to the workspace: docs.<address> -> <address>/legal -->
+  <script>if (location.hostname.startsWith("docs.")) document.querySelector("a.legal").href = `${location.protocol}//${location.host.slice(5)}/legal`;</script>
+{% endblock %}

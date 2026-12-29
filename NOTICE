@@ -1,0 +1,25 @@
+Just a Lakehouse
+Copyright 2026 Marcel Just
+
+Licensed under the Apache License, Version 2.0 (see LICENSE), except for the parts below.
+
+Name and logos
+  The name "Just a Lakehouse" and its logos (every file lakehouse*.svg) are not covered by the licence. You may use them
+  to run this software and to refer to it. If you publish a changed version, give it a name and logos of its own.
+
+Fonts
+  editor/brand/*.woff2 and docs/content/brand/*.woff2: Geist and Geist Mono, Copyright (c) 2023 Vercel, in
+  collaboration with basement.studio. SIL Open Font License 1.1, see OFL.txt next to the files.
+
+Data
+  rail/dbt/seeds/bahn_bahnhoefe.csv and the data that `make rail` downloads:
+  - Deutsche Bahn (Timetables API), archived by piebro/deutsche-bahn-data, CC BY 4.0, selection
+  - Deutscher Wetterdienst, Climate Data Center, CC BY 4.0, selection
+  Name both wherever the data is shown: "Daten: Deutsche Bahn und Deutscher Wetterdienst, CC BY 4.0, bearbeitet".
+  Neither of them is involved in this project.
+  The example files (rail/dbt/seeds/beispiele, editor/samples) were compiled for this project, without guarantee.
+
+Other software
+  Trino, Lakekeeper, OpenFGA, Open Policy Agent, Keycloak, Superset, PostgreSQL, Silo (based on MinIO) and others are
+  not part of this repository. The setup downloads them from their publishers; their own licences apply. All product
+  names belong to their owners. This project is not affiliated with any of them.

@@ -1,0 +1,48 @@
+version: 2
+models:
+  - name: wetter_messwerte
+    description: "Stündliche Messwerte von 60 Wetterstationen, unverändert aus der Quelle wetter übernommen. Daten: Deutscher Wetterdienst, CC BY 4.0, Auswahl"
+    columns:
+      - {name: wetterstation_id, description: "Kennung der Wetterstation"}
+      - {name: gemessen_am, description: "Stunde der Messung (Weltzeit)"}
+      - {name: temperatur_c, description: "Lufttemperatur in Grad Celsius"}
+      - {name: luftfeuchte_prozent, description: "Relative Luftfeuchte in Prozent"}
+      - {name: niederschlag_mm, description: "Niederschlag in Millimetern"}
+      - {name: niederschlagsform, description: "Schlüssel des DWD: 6 flüssig, 7 und 8 mit Schnee"}
+      - {name: windboe_ms, description: "Stärkste Windböe in Metern je Sekunde"}
+  - name: wetter_je_stunde
+    description: "Wetter je Station und Stunde in deutscher Zeit, mit einer Wetterlage. Daten: Deutscher Wetterdienst, CC BY 4.0, bearbeitet"
+    data_tests:
+      - dbt_utils_free_unique_combination: {columns: [wetterstation_id, stunde]}
+    columns:
+      - {name: stunde, description: "Beginn der Stunde (deutsche Zeit)"}
+      - {name: wetterlage, description: "Sturm ab 17,2 m/s, Schnee, Starker Regen ab 2,5 mm/h, Regen, Frost unter 0 °C, Hitze ab 30 °C, sonst Trocken"}
+  - name: bahn_halte_mit_wetter
+    description: "Jeder Halt eines Zuges mit Bahnhof, Verspätung und dem Wetter vor Ort, ohne Ersatzbusse. Pünktlich heißt weniger als 6 Minuten Verspätung. Daten: Deutsche Bahn (über piebro/deutsche-bahn-data) und Deutscher Wetterdienst, CC BY 4.0, bearbeitet"
+    columns:
+      - {name: halt_id, description: "Eindeutige Kennung des Halts", data_tests: [not_null]}
+      - {name: fahrt_id, description: "Kennung der Fahrt, verbindet die Halte eines Zuges"}
+      - {name: zugart, description: "Fernverkehr, Regionalverkehr oder S-Bahn"}
+      - {name: zuggattung, description: "z. B. ICE, RE, S"}
+      - {name: geplant_am, description: "Geplante Abfahrt, am Ziel Ankunft (deutsche Zeit)"}
+      - {name: wochentag, description: "1 = Montag bis 7 = Sonntag"}
+      - {name: verspaetung_min, description: "Verspätung in Minuten, leer bei Ausfall"}
+      - {name: ist_puenktlich, description: "Weniger als 6 Minuten Verspätung, leer bei Ausfall"}
+      - {name: wetterlage, description: "Wetter an der nächsten Wetterstation in der Stunde des Halts"}
+  - name: bahn_puenktlichkeit
+    description: "Pünktlichkeit je Tag, Stunde, Bahnhof, Zugart und Wetterlage, vorberechnet für Berichte. Daten: Deutsche Bahn (über piebro/deutsche-bahn-data) und Deutscher Wetterdienst, CC BY 4.0, bearbeitet"
+    data_tests:
+      - dbt_utils_free_unique_combination: {columns: [datum, stunde, bahnhof, zugart, wetterlage]}
+    columns:
+      - {name: datum, description: "Tag der geplanten Abfahrt", data_tests: [not_null]}
+      - {name: wochentag, description: "1 = Montag bis 7 = Sonntag"}
+      - {name: stunde, description: "Stunde der geplanten Abfahrt, 0 bis 23"}
+      - {name: bahnhof, description: "Name des Bahnhofs"}
+      - {name: bundesland, description: "Bundesland des Bahnhofs"}
+      - {name: zugart, description: "Fernverkehr, Regionalverkehr oder S-Bahn"}
+      - {name: wetterlage, description: "Wetter an der nächsten Wetterstation, Unbekannt bei fehlender Messung", data_tests: [not_null]}
+      - {name: halte, description: "Geplante Halte", data_tests: [not_null]}
+      - {name: puenktlich, description: "Halte mit weniger als 6 Minuten Verspätung"}
+      - {name: verspaetet, description: "Halte mit 6 Minuten Verspätung oder mehr"}
+      - {name: ausgefallen, description: "Ausgefallene Halte, zählen nicht zur Pünktlichkeit"}
+      - {name: verspaetungsminuten, description: "Summe der Verspätungsminuten"}

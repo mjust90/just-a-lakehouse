@@ -1,0 +1,27 @@
+name: check
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: astral-sh/setup-uv@v6
+      - name: Checks without a cluster
+        run: make check
+      - name: Manifests render
+        run: |
+          kubectl kustomize --load-restrictor LoadRestrictionsNone deploy/base > /dev/null
+          helm template lakekeeper lakekeeper --repo https://lakekeeper.github.io/lakekeeper-charts/ \
+            --version "$(sed -n 's/^LAKEKEEPER_CHART := //p' Makefile)" -f deploy/values/lakekeeper.yaml -f deploy/values/sources-lakekeeper.yaml > /dev/null
+          helm template trino trino --repo https://trinodb.github.io/charts \
+            --version "$(sed -n 's/^TRINO_CHART := //p' Makefile)" -f deploy/values/trino.yaml -f deploy/values/sources-trino.yaml > /dev/null
+      - name: Images build
+        run: |
+          docker build editor
+          docker build docs
+      - name: No credentials in the history
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.0 git /repo --no-banner --redact

@@ -1,0 +1,96 @@
+# Workspace (editor/): Keycloak login, queries run in Trino as the signed-in user (their token).
+# EDITOR_IMAGE: replaced by `make workspace` with the image in the local registry.
+# Sessions live in memory and saved reports in one SQLite file: one replica, a restart signs users out.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sql-editor
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: sql-editor}
+  template:
+    metadata:
+      labels: {app: sql-editor}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65534, fsGroup: 65534, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: editor
+          image: EDITOR_IMAGE
+          imagePullPolicy: Always   # same tag for every local build
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: PUBLIC_URL, value: "http://localhost:8080"}
+            - {name: OIDC_ISSUER, value: "http://keycloak.localhost:8080/realms/lakehouse"}
+            - {name: OIDC_INTERNAL, value: "http://keycloak:8080/realms/lakehouse"}
+            - {name: CLIENT_ID, value: sql-editor}
+            - name: CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: sql-editor-credentials, key: CLIENT_SECRET}}
+            # Public demo (/demo), only set after `make workspace DEMO=on`.
+            - name: DEMO_PASSWORD
+              valueFrom: {secretKeyRef: {name: sql-editor-credentials, key: DEMO_PASSWORD, optional: true}}
+            - {name: TRINO_URL, value: "http://trino:8080"}
+            # Databases connected in the browser: it encrypts the passwords with this key, only the helper next to Trino can read them.
+            - {name: SOURCE_KEY, value: /source-key/public.pem}
+            # The same for the keys of APIs, which only the loader can read.
+            - {name: API_KEY, value: /api-key/public.pem}
+            # Address of the components in editor/components.json (links, Superset features).
+            - {name: COMPONENTS_URL, value: "http://{host}.localhost:8080"}
+            # Trino has its own port, its web UI takes the technical user trino-ops (`make info`).
+            - {name: COMPONENT_URLS, value: '{"trino": "https://localhost:8443/ui/"}'}
+            # Superset dashboards listed under "Analyse". Example:
+            # [{"title": "Bahn und Wetter", "url": "http://superset.localhost:8080/superset/dashboard/bahn-und-wetter/"}]
+            - {name: REPORTS, value: "[]"}
+            # Saved reports and registered Superset dashboards: definitions only, no data.
+            - {name: REPORTS_DB, value: /data/reports.sqlite}
+            # Steps of the public demo, one number per day (editor/usage.py).
+            - {name: USAGE_DB, value: /data/usage.sqlite}
+            # Before other people use an installation: LEGAL_FILE (legal notice and privacy notice) and LEGAL_CONTACT, see editor/legal.py.
+            - {name: SOURCES_FILE, value: /config/sources.json}
+            # Tab "Freigaben": Lakekeeper is asked with a token of the signed-in person, never a service account.
+            - {name: LAKEKEEPER_URL, value: "http://lakekeeper:8181"}
+            # Existing Lakekeeper roles that a schema, table or view may be shared with, and their display names.
+            # Not lakehouse-demo: its members are anonymous, one click would make data public.
+            - {name: GRANT_ROLES, value: '{"lakehouse-users": "Alle Lakehouse-Nutzer"}'}
+            # NAMESPACES in scripts/lakekeeper_bootstrap.py: every deployment opens them for reading again.
+            - {name: SHARED_SCHEMAS, value: "rohdaten,auswertung"}
+          readinessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /healthz, port: http}, initialDelaySeconds: 10, periodSeconds: 20}
+          resources:
+            requests: {cpu: 20m, memory: 48Mi}
+            limits: {memory: 192Mi}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: sources, mountPath: /config, readOnly: true}
+            - {name: data, mountPath: /data}
+            - {name: source-key, mountPath: /source-key, readOnly: true}
+            - {name: api-key, mountPath: /api-key, readOnly: true}
+      volumes:
+        - name: source-key   # never the private part
+          secret: {secretName: source-key, items: [{key: public.pem, path: public.pem}]}
+        - name: api-key
+          secret: {secretName: api-key, items: [{key: public.pem, path: public.pem}]}
+        - name: sources
+          configMap: {name: sources}
+        - name: data
+          persistentVolumeClaim: {claimName: sql-editor-data}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sql-editor-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sql-editor
+spec:
+  selector: {app: sql-editor}
+  ports: [{name: http, port: 80, targetPort: http}]

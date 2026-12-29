@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: lakehouse
+resources:
+  - postgres.yaml
+  - objectstore.yaml
+  - keycloak.yaml
+  - openfga.yaml
+  - ingress.yaml
+configMapGenerator:
+  # Login theme (keycloak/theme): tokens and fonts straight from editor/brand, hash in the name
+  # restarts Keycloak when the theme changes.
+  - name: keycloak-theme
+    files: [../../keycloak/theme/theme.properties, ../../keycloak/theme/login.css, ../../keycloak/theme/login.js, ../../keycloak/theme/messages_en.properties,
+            ../../editor/brand/theme.css, ../../editor/brand/geist-latin.woff2,
+            ../../editor/brand/geist-mono-latin.woff2, ../../editor/lakehouse-logo.svg, ../../editor/lakehouse-icon.svg]
+  # Imported once, when the realm does not exist yet.
+  - name: keycloak-realm
+    files: [lakehouse-realm.json=keycloak-realm.json]

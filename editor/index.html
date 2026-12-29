@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="de" class="js-tokens">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lakehouse · Workspace</title>
+  <link rel="icon" href="/lakehouse-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/brand/theme.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/icons.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/home.js" defer></script>
+  <script src="/insight.js" defer></script>
+  <script src="/charts.js" defer></script>
+  <script src="/analysis.js" defer></script>
+  <script src="/reports.js" defer></script>
+  <script src="/catalog.js" defer></script>
+  <script src="/settings.js" defer></script>
+  <script src="/sources.js" defer></script>
+  <script src="/filereader.js" defer></script>
+  <script src="/schedules.js" defer></script>
+  <script src="/upload.js" defer></script>
+  <script src="/samples.js" defer></script>
+  <script src="/database.js" defer></script>
+  <script src="/api.js" defer></script>
+  <script src="/grants.js" defer></script>
+  <script src="/search.js" defer></script>
+  <script src="/tour.js" defer></script>
+  <script src="/highlight.js" defer></script>
+  <script src="/completion.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#/home" aria-label="Just a Lakehouse, zur Startseite"><img src="/lakehouse-logo.svg" alt="Just a Lakehouse" width="169" height="32"></a>
+    <div class="search" role="search" data-icon="search">
+      <input id="search" type="text" role="combobox" placeholder="Tabellen, Views und Spalten suchen" aria-label="Tabellen, Views und Spalten suchen" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+      <kbd id="search-key" aria-hidden="true"></kbd>
+      <div id="search-results" role="listbox" aria-label="Treffer" hidden></div>
+    </div>
+    <div class="account"><span class="identity" id="identity"><span class="avatar" id="avatar" aria-hidden="true"></span><span id="user">…</span></span><a class="logout" href="/logout" data-icon="logout">Abmelden</a></div>
+  </header>
+  <div class="shell">
+    <nav class="rail" aria-label="Hauptnavigation">
+      <a href="#/home" data-page="home"><span data-icon="home"></span>Start</a>
+      <div class="rail-group core">
+        <div role="group" aria-labelledby="rail-integration"><h2 id="rail-integration">Integration</h2>
+          <a href="#/sources" data-page="sources"><span data-icon="source"></span>Quellen</a>
+          <a href="#/schedules" data-page="schedules"><span data-icon="time"></span>Zeitpläne</a>
+        </div>
+        <div role="group" aria-labelledby="rail-lakehouse"><h2 id="rail-lakehouse">Lakehouse</h2>
+          <a href="#/catalog" data-page="catalog"><span data-icon="catalog"></span>Katalog</a>
+        </div>
+        <div role="group" aria-labelledby="rail-analysis"><h2 id="rail-analysis">Analyse</h2>
+          <a href="#/sql" data-page="sql"><span data-icon="terminal"></span>SQL-Editor</a>
+          <a href="#/analysis" data-page="analysis"><span data-icon="chart"></span>Berichte &amp; Dashboards</a>
+        </div>
+      </div>
+      <div id="links" hidden class="rail-group" role="group" aria-labelledby="rail-tools"><h2 id="rail-tools">Werkzeuge</h2>
+      </div>
+      <div id="rail-end" class="rail-group" role="group" aria-label="Einstellungen und Dokumentation">
+        <a href="#/settings" data-page="settings"><span data-icon="settings"></span>Einstellungen</a>
+      </div>
+      <button id="rail-toggle" type="button" class="icon" data-icon="collapse" aria-label="Navigation mit Beschriftung"></button>
+    </nav>
+    <div class="workspace" id="workspace">
+      <div id="path" class="path" hidden>
+        <div class="path-start"><button id="browser-toggle" class="quiet" type="button" aria-controls="browser" data-icon="panel" hidden><span>Katalog</span></button></div>
+        <div class="path-place" id="place"><button id="back" class="icon" title="Zurück" aria-label="Zurück" data-icon="back"></button><nav aria-label="Pfad"><ol id="crumbs"></ol></nav></div>
+        <p id="origin" hidden></p>
+        <div class="path-end"><a id="history-link" class="button quiet" href="#/history" title="Abfrageverlauf" data-icon="history" hidden><span>Verlauf</span></a></div>
+      </div>
+      <div class="workspace-body">
+      <aside class="catalog" id="browser" aria-label="Datenkatalog">
+        <div class="side-head"><h2>Katalog</h2><button id="tree-refresh" class="icon" title="Katalog neu laden" aria-label="Katalog neu laden" data-icon="refresh"></button></div>
+        <div class="filter" data-icon="search"><input id="tree-filter" placeholder="Katalog filtern …" spellcheck="false" aria-label="Katalog filtern"></div>
+        <div class="data-browser">
+          <p id="tree-status" class="tree-status" role="status">Datenquellen werden geladen …</p>
+          <section id="iceberg-section" class="source-group" aria-labelledby="iceberg-label" hidden>
+            <h3 id="iceberg-label">Iceberg-Katalog</h3>
+            <ul id="iceberg-tree" class="tree" role="tree" aria-labelledby="iceberg-label"></ul>
+          </section>
+          <section id="sources-section" class="source-group" aria-labelledby="sources-label" hidden>
+            <h3 id="sources-label">Verbundene Quellen</h3>
+            <ul id="sources-tree" class="tree" role="tree" aria-labelledby="sources-label"></ul>
+          </section>
+        </div>
+      </aside>
+
+      <main id="page-home" class="page" hidden>
+        <div class="page-head"><div class="with-info"><h1>Übersicht</h1><span data-info="Übersicht">Du siehst nur, wofür du berechtigt bist.</span></div><div class="insight-actions"><button id="insight-add" class="link" type="button" hidden>Einblick hinzufügen</button><button id="tour-start" class="link" type="button">Führung starten</button></div></div>
+        <div id="pulse" class="card pulse" role="group" aria-label="Aktueller Stand"></div>
+        <div class="areas">
+          <section class="area" aria-labelledby="area-integration">
+            <div class="with-info"><h2 id="area-integration" data-icon="source">Integration</h2><span data-info="Integration">Hier kommen Daten ins Lakehouse: aus Datenbanken, APIs und Dateien. Die Zahl nennt die Tabellen je Quelle.</span></div>
+            <ul class="objects" id="objects-sources" aria-label="Verbundene Quellen"></ul>
+            <div id="start-sources" class="starts"></div>
+          </section>
+          <section class="area" aria-labelledby="area-lakehouse">
+            <div class="with-info"><h2 id="area-lakehouse" data-icon="iceberg">Lakehouse</h2><span data-info="Lakehouse">Hier findest du alle gespeicherten Tabellen, nach Schemas geordnet. Die Zahl nennt die Tabellen je Schema.</span></div>
+            <ul class="objects" id="objects-lakehouse" aria-label="Schemas im Lakehouse"></ul>
+            <div class="starts"><a class="button" href="#/catalog" data-icon="catalog">Daten durchsuchen</a></div>
+          </section>
+          <section class="area" aria-labelledby="area-analysis">
+            <div class="with-info"><h2 id="area-analysis" data-icon="chart">Analyse</h2><span data-info="Analyse">Hier wertest du Daten aus: mit einem Bericht ohne SQL oder mit einer eigenen Abfrage.</span></div>
+            <ul class="objects" id="objects-analysis" aria-label="Dashboards"></ul>
+            <div class="starts"><a class="button" href="#/sql" data-icon="terminal">Mit SQL abfragen</a><a class="button" href="#/analysis/new" data-icon="chart">Bericht erstellen</a></div>
+          </section>
+        </div>
+        <div class="areas overview">
+          <section id="insight" class="overview-report" aria-labelledby="insight-title" hidden>
+            <div class="overview-head"><h2 id="insight-title"></h2><div class="insight-actions"><span id="insight-open"></span><button id="insight-edit" class="link" type="button" aria-expanded="false" aria-controls="insight-form">Ändern</button></div></div>
+            <div id="insight-form"></div>
+            <div id="insight-body"></div></section>
+          <section id="home-tables" aria-labelledby="home-tables-title" hidden>
+            <div class="overview-head"><h2 id="home-tables-title">Zuletzt aktualisiert</h2></div>
+            <ul class="card fresh" id="fresh"></ul></section>
+        </div>
+        <section id="home-recent-section" aria-labelledby="home-recent" hidden><h2 id="home-recent">Weiterarbeiten</h2>
+          <div id="recent" class="card queries"></div></section>
+      </main>
+
+      <main id="page-sql" hidden>
+        <div class="tabs" role="tablist" id="tabs"><button id="tab-new" class="tab-new" title="Neue Abfrage" aria-label="Neue Abfrage" data-icon="plus"></button></div>
+        <section class="panel editor" aria-label="SQL-Abfrage">
+          <div class="panel-bar">
+            <div class="actions"><button id="run" class="primary" title="⌘ / Ctrl + Enter" data-icon="play">Ausführen</button><button id="cancel" disabled data-icon="stop">Abbrechen</button><button id="save-view">Als View speichern</button></div>
+            <div class="context">
+              <span class="scope" data-icon="schema"><input id="catalog" value="lakehouse" spellcheck="false" aria-label="Katalog" title="Katalog"><span aria-hidden="true">.</span><input id="schema" value="auswertung" spellcheck="false" aria-label="Schema" title="Schema"></span>
+            </div>
+          </div>
+          <label class="sr-only" for="sql">SQL, ein Statement pro Ausführung</label>
+          <div class="sql-input">
+            <pre id="sql-lines" aria-hidden="true">1</pre>
+            <div class="sql-code">
+              <pre id="sql-highlight" aria-hidden="true"></pre>
+              <textarea id="sql" wrap="off" spellcheck="false" autocomplete="off" aria-autocomplete="list" aria-controls="sql-completions" aria-describedby="completion-help"></textarea>
+              <div id="sql-completions" role="listbox" aria-label="SQL-Vorschläge" hidden></div>
+            </div>
+          </div>
+          <div class="editor-footer"><span id="metadata-status" role="status" aria-live="polite">Tabellen und Spalten werden geladen …</span><button id="refresh-metadata" type="button" class="link">Metadaten aktualisieren</button><span class="sr-only" id="completion-help">Tab übernimmt einen Vorschlag. ⌘ oder Strg + Enter führt die Abfrage oder die Markierung aus.</span><span data-info="Tastatur">Tab übernimmt einen Vorschlag. ⌘ / Strg + Enter führt die Abfrage aus, bei einer Markierung nur diese.</span></div>
+        </section>
+        <section class="panel results" aria-label="Ergebnisse">
+          <div class="panel-bar">
+            <h2 class="result-title">Ergebnis <span id="row-count" class="badge">0</span></h2>
+            <div class="result-actions"><span id="status" role="status" aria-live="polite">Bereit</span><button id="pin" class="link" disabled data-icon="home" title="Ergebnis auf der Startseite zeigen">Auf Startseite</button><button id="export" class="link" disabled data-icon="download">CSV herunterladen</button></div>
+          </div>
+          <div id="result-view">
+            <div id="error" role="alert" hidden></div>
+            <div id="empty"><span class="empty-icon" data-icon="terminal"></span><h3>Abfrage schreiben oder im Katalog eine Tabelle wählen.</h3><p></p><a class="button" href="#/catalog" data-icon="catalog">Katalog öffnen</a></div>
+            <div id="table-wrap" hidden><table><thead id="columns"></thead><tbody id="rows"></tbody></table></div>
+          </div>
+          <div class="result-footer"><span id="result-note"></span><span id="result-info"></span></div>
+        </section>
+      </main>
+
+      <main id="page-analysis" class="page" hidden>
+        <div class="page-head"><div class="title"><span class="object-icon" data-icon="chart"></span><div class="with-info"><h1 id="analysis-title">Berichte &amp; Dashboards</h1><span id="analysis-info"></span></div></div><div class="actions" id="analysis-actions"></div></div>
+        <div id="analysis-body"></div>
+      </main>
+
+      <main id="page-catalog" class="page" hidden>
+        <div class="page-head"><div class="title"><span id="object-icon" class="object-icon"></span><div><div class="with-info"><h1 id="object-title">Katalog</h1><span id="object-info"></span></div><p id="object-kind" class="muted"></p></div></div><div class="actions" id="object-actions"></div></div>
+        <div id="object-tabs" class="page-tabs" hidden></div>
+        <div id="object-body" aria-live="polite"></div>
+      </main>
+
+      <main id="page-sources" class="page" hidden>
+        <div class="page-head"><div class="title"><span class="object-icon" data-icon="source"></span><div><div class="with-info"><h1 id="sources-title">Quellen</h1><span id="sources-info"></span></div><p id="sources-text" class="muted"></p></div></div></div>
+        <div id="sources-body" aria-live="polite"></div>
+      </main>
+
+      <main id="page-schedules" class="page" hidden>
+        <div class="page-head"><div class="title"><span class="object-icon" data-icon="time"></span><div><div class="with-info"><h1 id="schedules-title">Zeitpläne</h1><span id="schedules-info"></span></div><p id="schedules-text" class="muted"></p></div></div><div id="schedules-actions" class="import-action"></div></div>
+        <div id="schedules-body" aria-live="polite"></div>
+      </main>
+
+      <main id="page-settings" class="page" hidden>
+        <div class="title"><span class="object-icon" data-icon="settings"></span><h1>Einstellungen</h1></div>
+        <div id="settings-body"></div>
+      </main>
+
+      <main id="page-history" class="page" hidden>
+        <div class="page-head"><div class="with-info"><h1>Abfrageverlauf</h1><span data-info="Abfrageverlauf">Deine letzten 100 Abfragen, nur in diesem Browser gespeichert.</span></div></div>
+        <div id="history" class="card queries"></div>
+      </main>
+      </div>
+    </div>
+  </div>
+  <div id="tour-shade" class="tour-shade" hidden></div>
+  <section id="tour" class="tour" role="dialog" aria-labelledby="tour-title" hidden></section>
+  <dialog id="view-dialog" aria-labelledby="view-heading">
+    <form id="view-form">
+      <h2 id="view-heading">Als View speichern</h2>
+      <p>Gespeichert wird die Auswahl, sonst die gesamte Abfrage.</p>
+      <label>Zielkatalog<input id="view-catalog" required></label>
+      <label>Zielschema<input id="view-schema" required></label>
+      <label>View-Name<input id="view-name" autofocus required></label>
+      <div role="status" id="view-status"></div>
+      <div class="actions"><button type="button" id="view-close">Abbrechen</button><button class="primary" id="view-submit">Speichern</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Keycloak groups -> Lakekeeper role members (scripts/lakekeeper_role_sync.py).
+# Changes in Keycloak take effect within ~2 minutes; `make sync` runs it at once.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: lakekeeper-role-sync
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 300
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          containers:
+            - name: sync
+              image: python:3.13-alpine
+              command: [python, /scripts/lakekeeper_role_sync.py]
+              env:
+                - {name: LAKEKEEPER_URL, value: "http://lakekeeper:8181"}
+                - {name: KEYCLOAK_ADMIN_API, value: "http://keycloak:8080/admin/realms/lakehouse"}
+                - {name: SYNC_GROUPS, value: "lakehouse-admins,lakehouse-users,lakehouse-demo"}
+                - {name: PYTHONUNBUFFERED, value: "1"}
+              envFrom:
+                - secretRef: {name: lakekeeper-bootstrap-credentials}
+              resources:
+                requests: {cpu: 10m, memory: 32Mi}
+                limits: {memory: 64Mi}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+          volumes:
+            - name: scripts
+              configMap: {name: lakekeeper-bootstrap}

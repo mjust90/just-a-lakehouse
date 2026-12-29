@@ -1,0 +1,73 @@
+# One shared PostgreSQL for the local sandbox: catalog backend (Lakekeeper),
+# authorization store (OpenFGA), Keycloak, Superset metadata and the
+# demo sources (database `opendata`, ../extra/demo-sources.yaml). Production would use separate managed instances.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+data:
+  10-databases.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    psql -v ON_ERROR_STOP=1 -U postgres <<SQL
+    CREATE ROLE lakekeeper LOGIN PASSWORD '${LAKEKEEPER_DB_PASSWORD}';
+    CREATE DATABASE lakekeeper OWNER lakekeeper;
+    CREATE ROLE openfga LOGIN PASSWORD '${OPENFGA_DB_PASSWORD}';
+    CREATE DATABASE openfga OWNER openfga;
+    CREATE ROLE superset LOGIN PASSWORD '${SUPERSET_DB_PASSWORD}';
+    CREATE DATABASE superset OWNER superset;
+    SQL
+    # Keycloak keeps its data here.
+    if [ -n "${KEYCLOAK_DB_PASSWORD:-}" ]; then
+      psql -v ON_ERROR_STOP=1 -U postgres \
+        -c "CREATE ROLE keycloak LOGIN PASSWORD '${KEYCLOAK_DB_PASSWORD}'" -c "CREATE DATABASE keycloak OWNER keycloak"
+    fi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector: {app: postgres}
+  ports:
+    - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18.7
+          envFrom:
+            - secretRef: {name: postgres-credentials}
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec: {command: [pg_isready, -U, postgres]}
+            periodSeconds: 3
+          resources:
+            # shared buffers (128 MB) plus about 5 to 15 MB per connection; must hold with all 100 connections in use
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {memory: 1Gi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql}
+            - {name: init, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+      volumes:
+        - name: init
+          configMap: {name: postgres-init, defaultMode: 0555}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 2Gi}

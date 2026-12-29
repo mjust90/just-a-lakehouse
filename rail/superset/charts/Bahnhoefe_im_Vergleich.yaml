@@ -1,0 +1,58 @@
+# Generated structure; JSON is valid YAML.
+{
+  "slice_name": "Bahnhöfe im Vergleich",
+  "description": "Daten: Deutsche Bahn, CC BY 4.0, bearbeitet",
+  "certified_by": null,
+  "certification_details": null,
+  "viz_type": "table",
+  "params": {
+    "viz_type": "table",
+    "datasource": "1__table",
+    "query_mode": "aggregate",
+    "groupby": [
+      "bahnhof",
+      "bundesland"
+    ],
+    "metrics": [
+      {
+        "expressionType": "SQL",
+        "sqlExpression": "SUM(halte)",
+        "label": "Halte",
+        "hasCustomLabel": true,
+        "optionName": "metric_halte"
+      },
+      {
+        "expressionType": "SQL",
+        "sqlExpression": "100.0 * SUM(puenktlich) / NULLIF(SUM(puenktlich) + SUM(verspaetet), 0)",
+        "label": "Pünktlich in %",
+        "hasCustomLabel": true,
+        "optionName": "metric_pünktlich_in_%"
+      },
+      {
+        "expressionType": "SQL",
+        "sqlExpression": "SUM(ausgefallen)",
+        "label": "Ausfälle",
+        "hasCustomLabel": true,
+        "optionName": "metric_ausfälle"
+      }
+    ],
+    "adhoc_filters": [
+      {
+        "expressionType": "SIMPLE",
+        "subject": "zugart",
+        "operator": "==",
+        "comparator": "Fernverkehr",
+        "clause": "WHERE",
+        "filterOptionName": "filter_fern"
+      }
+    ],
+    "row_limit": 200,
+    "order_desc": true,
+    "table_timestamp_format": "smart_date"
+  },
+  "query_context": null,
+  "cache_timeout": null,
+  "uuid": "bb706668-8147-5b57-9083-27ee39e0bbe7",
+  "version": "1.0.0",
+  "dataset_uuid": "3bca95fa-3663-5aa4-9a9b-851404ca11e6"
+}

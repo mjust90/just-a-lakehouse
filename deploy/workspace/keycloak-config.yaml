@@ -1,0 +1,34 @@
+# Applies the Keycloak settings on top of the realm file (scripts/keycloak_config.py): clients of the workspace and the
+# loaders, sign-in flows, demo user. Idempotent. More settings for servers: head of the script.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-config
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: config
+          image: python:3.13-alpine
+          command: [python, /scripts/keycloak_config.py]
+          env:
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: KEYCLOAK_URL, value: "http://keycloak:8080"}
+            - {name: SQL_EDITOR_URL, value: "http://localhost:8080"}
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              valueFrom: {secretKeyRef: {name: keycloak-credentials, key: KC_BOOTSTRAP_ADMIN_USERNAME}}
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: keycloak-credentials, key: KC_BOOTSTRAP_ADMIN_PASSWORD}}
+          envFrom:
+            - secretRef: {name: keycloak-config}
+          resources:
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - {name: scripts, mountPath: /scripts, readOnly: true}
+      volumes:
+        - name: scripts
+          configMap: {name: keycloak-config}

@@ -1,0 +1,50 @@
+# NOT part of the local setup and not applied by the Makefile: an example for servers that run all the time.
+# RAIL_IMAGE is the image built from rail/Dockerfile, the ConfigMap demo-data holds the files in scripts/ named below, helper.py,
+# connections.py from editor/ and sources.json. The service account of the client `trino` needs the audience `trino` and the group lakehouse-users.
+# Demo data up to date: scripts/demo_loader.py looks every night for a new month (schedule in sources.json), loads it, drops the oldest one
+# and computes the evaluation again. An empty cluster gets the whole period at once. Admins change the schedule in the workspace (Zeitpläne).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-data
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy: {type: Recreate}   # never two at once: both would load
+  selector:
+    matchLabels: {app: demo-data}
+  template:
+    metadata:
+      labels: {app: demo-data}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: loader
+          image: RAIL_IMAGE
+          command: [python, -u, /scripts/demo_loader.py]
+          env:
+            - {name: SOURCES_FILE, value: /scripts/sources.json}
+            - {name: TRINO_HOST, value: trino}
+            - {name: TRINO_PORT, value: "8443"}
+            - {name: TRINO_CA_CERT, value: /ca/ca.crt}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: postgres-credentials, key: POSTGRES_PASSWORD}}
+            - name: TRINO_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: trino-credentials, key: TRINO_CLIENT_SECRET}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 2560Mi}   # only needed for some minutes, while a month is loaded
+          volumeMounts:
+            - {name: scripts, mountPath: /scripts, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+            - {name: ca, mountPath: /ca, readOnly: true}
+      volumes:
+        - name: scripts
+          configMap: {name: demo-data}
+        - name: tmp
+          emptyDir: {sizeLimit: 3Gi}
+        - name: ca
+          secret: {secretName: trino-tls, items: [{key: ca.crt, path: ca.crt}]}

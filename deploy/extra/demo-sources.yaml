@@ -1,0 +1,70 @@
+# Database `opendata` in the shared PostgreSQL: the two connected sources of the demo (sources.json).
+#   dwd  weather data, open to everybody    betrieb  load log, only for admins
+# A Job instead of postgres-init, so it also reaches databases that already exist. Idempotent: the passwords are set
+# on every run, the tables are created once and stay empty until rail/run.sh loads them.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: demo-sources
+data:
+  opendata.sh: |
+    set -eu
+    export PGHOST=postgres PGUSER=postgres PGPASSWORD="$POSTGRES_PASSWORD"
+    until pg_isready -q; do sleep 2; done
+    psql -v ON_ERROR_STOP=1 -q <<'SQL'
+    \getenv weather WEATHER_DB_PASSWORD
+    \getenv loads LOADS_DB_PASSWORD
+    SELECT format('CREATE ROLE %I LOGIN', r) FROM unnest(ARRAY['weather_reader', 'loads_reader']) r
+    WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = r) \gexec
+    ALTER ROLE weather_reader PASSWORD :'weather';
+    ALTER ROLE loads_reader PASSWORD :'loads';
+    SELECT 'CREATE DATABASE opendata' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'opendata') \gexec
+    SQL
+    psql -v ON_ERROR_STOP=1 -q -1 -d opendata -f /sql/opendata.sql
+    echo "opendata: ready"
+  opendata.sql: |
+    CREATE SCHEMA IF NOT EXISTS dwd;
+    CREATE TABLE IF NOT EXISTS dwd.stationen (
+      wetterstation_id text PRIMARY KEY, name text NOT NULL, breitengrad double precision, laengengrad double precision, hoehe_m double precision);
+    CREATE TABLE IF NOT EXISTS dwd.messwerte (
+      wetterstation_id text NOT NULL, gemessen_am timestamptz NOT NULL, temperatur_c real, luftfeuchte_prozent real,
+      niederschlag_mm real, niederschlagsform smallint, windboe_ms real, PRIMARY KEY (wetterstation_id, gemessen_am));
+
+    CREATE SCHEMA IF NOT EXISTS betrieb;
+    CREATE TABLE IF NOT EXISTS betrieb.geladene_dateien (
+      datei_id uuid PRIMARY KEY, lauf_id uuid NOT NULL, quelle text NOT NULL, adresse text NOT NULL, pruefsumme_sha256 text NOT NULL,
+      bytes bigint NOT NULL, zeilen bigint NOT NULL, geladen_am timestamptz NOT NULL DEFAULT now(), angaben jsonb NOT NULL);
+    -- Not released in sources.json: the database account may read it, Trino must refuse it (smoke test).
+    CREATE TABLE IF NOT EXISTS betrieb.laeufe (
+      lauf_id uuid PRIMARY KEY, rechner text NOT NULL, begonnen_am timestamptz NOT NULL DEFAULT now(), beendet_am timestamptz);
+
+    GRANT USAGE ON SCHEMA dwd TO weather_reader;
+    GRANT SELECT ON ALL TABLES IN SCHEMA dwd TO weather_reader;
+    GRANT USAGE ON SCHEMA betrieb TO loads_reader;
+    GRANT SELECT ON ALL TABLES IN SCHEMA betrieb TO loads_reader;
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: demo-sources
+spec:
+  backoffLimit: 5
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: opendata
+          image: postgres:18.7
+          command: [sh, /sql/opendata.sh]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: postgres-credentials, key: POSTGRES_PASSWORD}}
+            - name: WEATHER_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: postgres-credentials, key: WEATHER_DB_PASSWORD}}
+            - name: LOADS_DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: postgres-credentials, key: LOADS_DB_PASSWORD}}
+          resources: {limits: {memory: 128Mi}}
+          volumeMounts: [{name: sql, mountPath: /sql, readOnly: true}]
+      volumes:
+        - name: sql
+          configMap: {name: demo-sources}

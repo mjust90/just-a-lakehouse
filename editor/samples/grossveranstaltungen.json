@@ -1,0 +1,44 @@
+[
+  {
+    "veranstaltung": "Hannover Messe",
+    "stadt": "Hannover",
+    "bahnhof": "Hannover Hbf",
+    "beginn": "2026-04-20",
+    "ende": "2026-04-24"
+  },
+  {
+    "veranstaltung": "gamescom",
+    "stadt": "Köln",
+    "bahnhof": "Köln Messe/Deutz",
+    "beginn": "2026-08-26",
+    "ende": "2026-08-30"
+  },
+  {
+    "veranstaltung": "IFA",
+    "stadt": "Berlin",
+    "bahnhof": "Berlin Hauptbahnhof",
+    "beginn": "2026-09-04",
+    "ende": "2026-09-08"
+  },
+  {
+    "veranstaltung": "Oktoberfest",
+    "stadt": "München",
+    "bahnhof": "München Hbf",
+    "beginn": "2026-09-19",
+    "ende": "2026-10-04"
+  },
+  {
+    "veranstaltung": "Cannstatter Volksfest",
+    "stadt": "Stuttgart",
+    "bahnhof": "Stuttgart Hbf",
+    "beginn": "2026-09-25",
+    "ende": "2026-10-11"
+  },
+  {
+    "veranstaltung": "Frankfurter Buchmesse",
+    "stadt": "Frankfurt am Main",
+    "bahnhof": "Frankfurt (Main) Hbf",
+    "beginn": "2026-10-07",
+    "ende": "2026-10-11"
+  }
+]

@@ -1,0 +1,14 @@
+lakehouse:
+  target: local
+  outputs:
+    local:
+      type: trino
+      method: jwt
+      jwt_token: "{{ env_var('DBT_TRINO_JWT') }}"
+      host: "{{ env_var('TRINO_HOST', 'localhost') }}"
+      port: "{{ env_var('TRINO_PORT', '8443') | as_number }}"
+      http_scheme: https
+      cert: "{{ env_var('TRINO_CA_CERT') }}"
+      database: lakehouse
+      schema: auswertung
+      threads: 4

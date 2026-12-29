@@ -1,0 +1,12 @@
+version: 2
+sources:
+  - name: bahn           # written by ../load/load.py, one file per month
+    database: lakehouse
+    schema: rohdaten
+    tables:
+      - name: bahn_halte
+  - name: wetter         # connected PostgreSQL source, imported into rohdaten
+    database: wetter
+    schema: dwd
+    tables:
+      - name: messwerte

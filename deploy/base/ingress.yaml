@@ -1,0 +1,31 @@
+# Browser entry points via the k3s Traefik ingress on http://localhost:8080 (workspace) and http://<name>.localhost:8080
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lakehouse
+spec:
+  rules:
+    - host: localhost
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: sql-editor, port: {number: 80}}}}
+    - host: docs.localhost
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: docs, port: {number: 80}}}}
+    - host: keycloak.localhost
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: keycloak, port: {number: 8080}}}}
+    - host: lakekeeper.localhost
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: lakekeeper, port: {number: 8181}}}}
+    - host: superset.localhost
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: superset, port: {number: 8088}}}}
+    - host: s3.localhost
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: objectstore, port: {number: 9001}}}}

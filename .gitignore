@@ -1,0 +1,9 @@
+.secrets/
+.kube/
+.env
+__pycache__/
+rail/dbt/target/
+rail/dbt/logs/
+rail/dbt/dbt_packages/
+rail/dbt/.user.yml
+.DS_Store

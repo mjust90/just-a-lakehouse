@@ -1,0 +1,29 @@
+# Applied by `make platform` after Lakekeeper is ready (ConfigMap created from
+# scripts/lakekeeper_bootstrap.py). Safe to re-run.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: lakekeeper-bootstrap
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: bootstrap
+          image: python:3.13-alpine
+          command: [python, /scripts/lakekeeper_bootstrap.py]
+          env:
+            - {name: LAKEKEEPER_URL, value: "http://lakekeeper:8181"}
+            - {name: PYTHONUNBUFFERED, value: "1"}
+          envFrom:
+            - secretRef: {name: lakekeeper-bootstrap-credentials}
+          resources:
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - {name: scripts, mountPath: /scripts, readOnly: true}
+      volumes:
+        - name: scripts
+          configMap: {name: lakekeeper-bootstrap}

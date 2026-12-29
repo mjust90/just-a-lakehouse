@@ -1,0 +1,36 @@
+# Generated structure; JSON is valid YAML.
+{
+  "slice_name": "Pünktlich im Fernverkehr",
+  "description": "Daten: Deutsche Bahn, CC BY 4.0, bearbeitet",
+  "certified_by": null,
+  "certification_details": null,
+  "viz_type": "big_number_total",
+  "params": {
+    "viz_type": "big_number_total",
+    "datasource": "1__table",
+    "metric": {
+      "expressionType": "SQL",
+      "sqlExpression": "100.0 * SUM(puenktlich) / NULLIF(SUM(puenktlich) + SUM(verspaetet), 0)",
+      "label": "Pünktlich in %",
+      "hasCustomLabel": true,
+      "optionName": "metric_pünktlich_in_%"
+    },
+    "y_axis_format": ".1f",
+    "adhoc_filters": [
+      {
+        "expressionType": "SIMPLE",
+        "subject": "zugart",
+        "operator": "==",
+        "comparator": "Fernverkehr",
+        "clause": "WHERE",
+        "filterOptionName": "filter_fern"
+      }
+    ],
+    "subheader": "Prozent der Halte, letzte zwölf Monate"
+  },
+  "query_context": null,
+  "cache_timeout": null,
+  "uuid": "f03a299b-d16a-5c15-9541-604cd0337534",
+  "version": "1.0.0",
+  "dataset_uuid": "3bca95fa-3663-5aa4-9a9b-851404ca11e6"
+}

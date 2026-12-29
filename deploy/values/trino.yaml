@@ -1,0 +1,169 @@
+# Single-node Trino. Clients authenticate over HTTPS (local CA in .secrets/ca.crt):
+#  - people/dbt with a Keycloak access token (JWT, principal = preferred_username)
+#  - technical users (superset-svc, trino-ops, sources-svc) with a password file
+# Every access decision goes to the Lakekeeper OPA bridge (OpenFGA grants).
+nameOverride: trino
+fullnameOverride: trino
+image:
+  repository: trinodb/trino
+  tag: "484"
+server:
+  workers: 0
+  node:
+    environment: lakehouse_local
+  config:
+    authenticationType: JWT,PASSWORD
+    https:
+      enabled: true
+      port: 8443
+      keystore:
+        path: /etc/trino/tls/trino.pem
+    query:
+      maxMemory: 320MB
+additionalConfigProperties:
+  - internal-communication.shared-secret=${ENV:TRINO_SHARED_SECRET}
+  - http-server.process-forwarded=true
+  - http-server.authentication.jwt.key-file=http://keycloak:8080/realms/lakehouse/protocol/openid-connect/certs
+  - http-server.authentication.jwt.required-issuer=http://keycloak.localhost:8080/realms/lakehouse
+  - http-server.authentication.jwt.required-audience=trino
+  - http-server.authentication.jwt.principal-field=preferred_username
+  - web-ui.authentication.type=FORM
+  # Finished tasks (default 5m) and queries (15m) stay on the heap: about 5500 short queries in a row ended in
+  # "OutOfMemoryError: Java heap space". Not below query.client.timeout (5m) for queries: a client that pauses
+  # while reading would get a 404.
+  - task.info.max-age=30s
+  - query.min-expire-age=5m
+  # Databases connected in the workspace (editor/databases.py) become catalogs without a restart. Trino writes them next to the
+  # configured ones, so the catalogs are copied to a writable folder first. Only sources-svc may do this (lakehouse.rego).
+  - catalog.management=dynamic
+  - catalog.store=file
+auth:
+  passwordAuthSecret: trino-password-file
+accessControl:
+  type: properties
+  properties: |
+    access-control.name=opa
+    opa.policy.uri=http://lakekeeper-opa:8282/v1/data/lakehouse/allow
+    opa.policy.batched-uri=http://lakekeeper-opa:8282/v1/data/trino/batch
+env:
+  # glibc keeps a malloc arena per thread and core (88 seen) and hardly returns memory; saves 300-400M.
+  - {name: MALLOC_ARENA_MAX, value: "2"}
+envFrom:
+  - secretRef: {name: trino-credentials}
+initContainers:
+  coordinator:
+    - name: catalogs
+      image: trinodb/trino:484
+      command: [sh, -c, "cp -L /etc/trino/catalog/*.properties /catalogs/"]
+      securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+      volumeMounts:
+        - {name: catalog-volume, mountPath: /etc/trino/catalog}
+        - {name: catalogs, mountPath: /catalogs}
+# Turns the connections described in Lakekeeper into catalogs, see the head of scripts/source_agent.py.
+sidecarContainers:
+  coordinator:
+    - name: source-agent
+      image: python:3.13-slim   # with openssl, unlike alpine
+      command: [python, -u, /scripts/source_agent.py]
+      env:
+        - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+        - name: TRINO_CLIENT_SECRET
+          valueFrom: {secretKeyRef: {name: trino-credentials, key: TRINO_CLIENT_SECRET}}
+        - name: TRINO_SOURCES_PASSWORD
+          valueFrom: {secretKeyRef: {name: trino-credentials, key: TRINO_SOURCES_PASSWORD}}
+      resources:
+        requests: {cpu: 10m, memory: 32Mi}
+        limits: {memory: 96Mi}
+      securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+      volumeMounts:
+        - {name: source-agent, mountPath: /scripts, readOnly: true}
+        - {name: source-key, mountPath: /source-key, readOnly: true}
+        - {name: source-credentials, mountPath: /source-credentials}
+secretMounts:
+  - name: trino-tls
+    secretName: trino-tls
+    path: /etc/trino/tls
+catalogs:
+  # Iceberg tables via the Lakekeeper REST catalog. Trino authenticates as its
+  # own service account; S3 credentials are vended per table by Lakekeeper (STS).
+  lakehouse: |
+    connector.name=iceberg
+    iceberg.catalog.type=rest
+    iceberg.rest-catalog.uri=http://lakekeeper:8181/catalog
+    iceberg.rest-catalog.warehouse=lakehouse
+    iceberg.rest-catalog.security=OAUTH2
+    iceberg.rest-catalog.oauth2.server-uri=http://keycloak:8080/realms/lakehouse/protocol/openid-connect/token
+    iceberg.rest-catalog.oauth2.credential=trino:${ENV:TRINO_CLIENT_SECRET}
+    iceberg.rest-catalog.oauth2.scope=profile
+    iceberg.rest-catalog.vended-credentials-enabled=true
+    iceberg.rest-catalog.view-endpoints-enabled=true
+    iceberg.unique-table-location=true
+    fs.s3.enabled=true
+    s3.region=local
+    s3.endpoint=http://objectstore:9000
+    s3.path-style-access=true
+  # Connected sources (read-only, federated): sources-trino.yaml, generated from sources.json.
+# The public demo (user `demo`, all visitors together) must not slow down anybody else. A query without a matching group
+# is refused, so the second group takes everybody else, with Trino's own defaults.
+resourceGroups:
+  type: configmap
+  resourceGroupsConfig: |
+    {
+      "rootGroups": [
+        {"name": "demo", "softMemoryLimit": "40%", "hardConcurrencyLimit": 8, "maxQueued": 500, "schedulingPolicy": "fair",
+         "subGroups": [{"name": "${SOURCE}", "softMemoryLimit": "20%", "hardConcurrencyLimit": 4, "maxQueued": 100}]},
+        {"name": "all", "softMemoryLimit": "100%", "hardConcurrencyLimit": 1000, "maxQueued": 5000}
+      ],
+      "selectors": [{"user": "demo", "group": "demo.${SOURCE}"}, {"group": "all"}]
+    }
+sessionProperties:
+  type: configmap
+  sessionPropertiesConfig: |
+    [{"user": "demo", "sessionProperties": {"query_max_execution_time": "60s", "query_max_run_time": "2m"}}]
+
+coordinator:
+  additionalConfigFiles:
+    catalog-store.properties: |
+      catalog.config-dir=/catalogs
+  additionalVolumes:
+    - name: catalogs
+      emptyDir: {}
+    # Passwords of databases connected in the workspace: decrypted by the helper below, only in memory, only in this pod.
+    - name: source-credentials
+      emptyDir: {medium: Memory, sizeLimit: 4Mi}
+    - name: source-key
+      secret: {secretName: source-key, items: [{key: private.pem, path: private.pem}]}
+    - name: source-agent
+      configMap: {name: source-agent}
+  additionalVolumeMounts:
+    - {name: catalogs, mountPath: /catalogs}
+    - {name: source-credentials, mountPath: /source-credentials, readOnly: true}
+  deployment:
+    strategy: {type: Recreate}   # never two coordinators at once on a small local node
+  jvm:
+    maxHeapSize: 768M
+    gcMethod:
+      type: UseG1GC
+      g1:
+        heapRegionSize: 4M
+  config:
+    nodeScheduler:
+      includeCoordinator: true
+    query:
+      maxMemoryPerNode: 320MB
+    memory:
+      heapHeadroomPerNode: 192MB
+  # Off-heap budget for a small local node (chart default reserves 512M code cache).
+  # Later flags win over the chart's defaults in jvm.config.
+  additionalJVMConfig:
+    - -XX:ReservedCodeCacheSize=160M
+    - -XX:MaxDirectMemorySize=192M
+    - -XX:MaxMetaspaceSize=512M
+    - -Xss512k
+  resources:
+    requests: {cpu: 250m, memory: 1Gi}
+    # Above heap + code cache + direct memory + metaspace (1632M) plus threads; 1536Mi was OOM-killed.
+    limits: {memory: 2Gi}
+service:
+  type: ClusterIP
+  port: 8080
