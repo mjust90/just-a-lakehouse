@@ -60,6 +60,9 @@ make clean               # also delete registry caches and local credentials
 
 Every step is idempotent, so `make up` can simply be re-run after a failure.
 
+After a restart of Docker or the computer, `make cluster` starts the existing cluster again, with its data. Give it one to two minutes; until then
+sign-in and queries fail and http://localhost:8080/status says `failed`.
+
 Use Chrome, Edge or Firefox: they treat `localhost` like an encrypted address, which the sign-in needs.
 
 ## Addresses
