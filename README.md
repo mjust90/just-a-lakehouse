@@ -40,7 +40,7 @@ The workspace works like Superset and the command line: every query runs in Trin
 
 ## Quick start
 
-Requirements: Docker (**6–8 GiB RAM** for the Docker VM, ~15 GB free disk), `k3d`,
+Requirements: Docker (**6–8 GiB RAM** for the Docker VM, ~15 GB free disk **inside Docker**, see below), `k3d`,
 `kubectl`, `helm`, `uv`, `python3`, `openssl`, `zip`. `make prerequisites` checks them. Ports 8080, 8443 and 5050–5052 have to be free.
 
 ```bash
@@ -64,6 +64,9 @@ After a restart of Docker or the computer, `make cluster` starts the existing cl
 sign-in and queries fail and http://localhost:8080/status says `failed`.
 
 Use Chrome, Edge or Firefox: they treat `localhost` like an encrypted address, which the sign-in needs.
+
+On a Mac or Windows, Docker has a virtual disk with a limit of its own. If it fills up, Kubernetes evicts all pods (`Evicted`, `DiskPressure`):
+raise the limit, then `make down` and `make up`. `make prerequisites` checks the free space.
 
 ## Addresses
 

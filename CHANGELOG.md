@@ -12,3 +12,4 @@ First version as a project of its own.
 - Superset no longer loads its tracking pixel, dbt no longer sends usage statistics.
 - `make check` runs everything that needs no cluster.
 - `make up` starts a stopped cluster again and refuses one that belongs to another folder.
+- `make up` checks the free disk space inside Docker first.

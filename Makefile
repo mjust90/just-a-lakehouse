@@ -23,7 +23,7 @@ prerequisites: ## Check local tools and Docker resources
 	  command -v $$t >/dev/null || { echo "✗ $$t missing" >&2; missing=1; }; done; \
 	mem=$$(docker info --format '{{.MemTotal}}'); \
 	[ "$$mem" -ge 6000000000 ] || echo "⚠ Docker VM has $$((mem / 1048576)) MiB RAM; 6-8 GiB recommended for make up (4 GiB is enough for make core)." >&2; \
-	exit $$missing
+	[ $$missing = 0 ] && ./scripts/disk.sh
 
 up: prerequisites cluster secrets platform workspace bi rail test info ## Everything: cluster, platform, workspace, Superset, demo data, tests
 
