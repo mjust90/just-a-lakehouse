@@ -1,17 +1,26 @@
 # Changes
 
-## Unreleased
+Versions follow [Semantic Versioning](https://semver.org). Before 1.0 a minor version may change settings, names and data; it says so here.
 
-First version as a project of its own.
+## 0.1.0 (unreleased)
 
-- The workspace, its loaders and the guide run locally: `make up` or `make core`, then <http://localhost:8080>.
-- `make workspace DEMO=on` opens the demo without a login.
-- Keycloak keeps its data in PostgreSQL, also locally.
-- Legal notice and privacy notice come from the operator (`LEGAL_FILE`, `LEGAL_CONTACT`), sign-in through another OpenID provider and
-  an owner account are configuration (`scripts/keycloak_config.py`).
-- Superset no longer loads its tracking pixel, dbt no longer sends usage statistics, OPA no longer asks GitHub for new versions.
-- `make check` runs everything that needs no cluster.
-- `make up` starts a stopped cluster again and refuses one that belongs to another folder.
-- `make up` checks the free disk space inside Docker first.
-- `make lean` runs the workspace with the demo data in about 6 GB: no Superset, no image caches. The workspace only shows Superset when it is installed.
-- The cluster no longer keeps compressed copies of its images, about 2 GB less.
+First public version: a reference and prototype that runs on one computer.
+
+**Lakehouse**
+- Trino, Apache Iceberg, Lakekeeper, Keycloak and OpenFGA set up to work together in a local k3d cluster, optionally with Superset.
+- Every query runs as the signed-in person. Open Policy Agent and Lakekeeper decide about every table, no matter which tool asks.
+- Connected sources: databases, files and APIs, configured in `sources.json` or added in the browser.
+
+**Workspace** (German)
+- Catalog, SQL editor, reports, grants, file upload, schedules for imports, search and a guided tour.
+- Demo without a login: `make workspace DEMO=on`.
+
+**Demo data**
+- Twelve months of rail punctuality and weather in Germany as open data, prepared and tested with dbt.
+
+**Running it**
+- `make up` for everything, `make lean` for little disk space (about 6 GB, without Superset), `make core` without demo data.
+- `make test` checks sign-in and permissions on the running stack, `make check` everything that needs no cluster.
+- The tracking pixel of Superset, the usage statistics of dbt and the version check of Open Policy Agent are switched off.
+
+**Known limits:** see [README](README.md#limits). Not for production, no manifests for a public server yet.
