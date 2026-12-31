@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0 a minor version may change settings, names and data; it says so here.
 
-## 0.1.0 (unreleased)
+## 0.1.0 – 2026-12-31
 
 First public version: a reference and prototype that runs on one computer.
 
