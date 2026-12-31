@@ -4,10 +4,13 @@
 # apache/superset:6.1.0 is the latest release, but its OS and Python packages have
 # known HIGH/CRITICAL vulnerabilities with fixes available,
 # so the image is patched here: Debian security updates plus minimum versions
-# for the affected Python packages. pillow and dnspython stay behind (their fixes need Python 3.11). Re-check when moving to a newer Superset release.
+# for the affected Python packages. pillow, dnspython and pyarrow stay behind (their fixes need Python 3.11). Re-check when moving to a newer Superset release.
 FROM apache/superset:6.1.0
 USER root
-RUN apt-get update \
+# Raise this date to install the newest security updates: Docker caches the step below until its text or this value changes.
+# Raise the tag SUPERSET_IMAGE in the Makefile with it, otherwise a running cluster keeps the old image.
+ARG SECURITY_UPDATES=2026-12-31
+RUN echo "security updates of $SECURITY_UPDATES" && apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 RUN uv pip install --python /app/.venv/bin/python --no-cache \

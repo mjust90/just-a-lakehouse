@@ -20,6 +20,9 @@ WTF_CSRF_ENABLED = True
 TALISMAN_ENABLED = False
 # Images only from Superset itself: its pages contain a tracking pixel (scarf.sh), which must not report who uses this installation.
 OVERRIDE_HTTP_HEADERS = {"Content-Security-Policy": "img-src 'self' data: blob:"}
+# No upload of data files, also not for a preview: files are imported in the workspace. Keeps files of users away from pyarrow, whose fix for
+# CVE-2026-111497 needs Python 3.11 (this Superset image has 3.10).
+ALLOWED_EXTENSIONS = set()
 ENABLE_PROXY_FIX = True
 # Public URLs: defaults are the local k3d ones, environment variables override them.
 SUPERSET_PUBLIC_URL = os.environ.get("SUPERSET_PUBLIC_URL", "http://superset.localhost:8080")

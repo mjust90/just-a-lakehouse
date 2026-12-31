@@ -8,8 +8,8 @@ HELM := helm --namespace $(NS)
 
 LAKEKEEPER_CHART := 0.15.0
 TRINO_CHART := 1.45.0
-SUPERSET_IMAGE := localhost:5050/lakehouse-superset:6.1.0-2
-SUPERSET_IMAGE_IN_CLUSTER := k3d-lakehouse-registry:5000/lakehouse-superset:6.1.0-2
+SUPERSET_IMAGE := localhost:5050/lakehouse-superset:6.1.0-3
+SUPERSET_IMAGE_IN_CLUSTER := k3d-lakehouse-registry:5000/lakehouse-superset:6.1.0-3
 REGISTRY := localhost:5050
 REGISTRY_IN_CLUSTER := k3d-lakehouse-registry:5000
 TRINO_UI := "trino": "https://localhost:8443/ui/"

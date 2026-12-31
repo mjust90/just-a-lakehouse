@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0 a minor version may change settings, names and data; it says so here.
 
+## Unreleased
+
+- Superset no longer accepts data files (CSV, Excel, Parquet), also not for a preview. Files are imported in the workspace.
+- The images take their security updates from a date (`SECURITY_UPDATES` in the four Dockerfiles), so a new date installs them again instead of
+  using Docker's build cache.
+
 ## 0.1.0 – 2026-12-31
 
 First public version: a reference and prototype that runs on one computer.

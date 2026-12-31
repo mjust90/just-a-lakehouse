@@ -1,7 +1,9 @@
 # SQL editor (editor/server.py): standard library only, no packages to install.
 FROM python:3.13-alpine
-# Alpine security updates on every build.
-RUN apk upgrade --no-cache
+# Alpine security updates.
+# Raise this date to install the newest security updates: Docker caches the step below until its text or this value changes.
+ARG SECURITY_UPDATES=2026-12-31
+RUN echo "security updates of $SECURITY_UPDATES" && apk upgrade --no-cache
 # The editor needs no packages: drop pip and the bundled wheels (setuptools, urllib3 …), whose
 # vulnerabilities would otherwise be in the image.
 RUN python -m pip uninstall -y pip setuptools wheel 2>/dev/null; \
